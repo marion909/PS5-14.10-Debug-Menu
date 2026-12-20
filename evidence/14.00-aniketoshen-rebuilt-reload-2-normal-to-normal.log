@@ -1,0 +1,13 @@
+SIZE 46488536
+SENT 46488536 t=3.55
+RECV t=0.41 len=124 '[SceLncUtil] W:\\Build\\J03984647\\vsh\\common_lib\\lnc_util\\src\\lnc_util_ipc_client.cpp(382) getAppStatus: LNC_ISOK::0x80940004\n'
+RECV t=0.42 len=64 '[4652.945] [AniketosHEN] info: removed 1 stale Toolbox claim(s)\n'
+RECV t=0.43 len=78 '[4652.952] [AniketosHEN] warn: Ignoring stale daemon ownership marker pid=101\n'
+RECV t=0.44 len=115 '[4652.961] [AniketosHEN] info: boot level normal (previous normal, unfinished=0, restarted=0, ended by the user=1)\n'
+RECV t=3.94 len=78 '[4656.465] [AniketosHEN] warn: Ignoring stale daemon ownership marker pid=101\n'
+RECV t=3.94 len=47 '[4656.465] [AniketosHEN] info: boot step: util\n'
+RECV t=5.06 len=49 '[4657.587] [AniketosHEN] info: boot step: daemon\n'
+RECV t=6.26 len=55 '[4658.712] [AniketosHEN] info: boot step: toolbox wait\n'
+RECV t=6.93 len=47 '[4658.979] [AniketosHEN] info: boot step: done\n'
+EOF t=6.93
+DONE

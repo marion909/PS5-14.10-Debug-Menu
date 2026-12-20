@@ -1,0 +1,41 @@
+SIZE 46305160
+SENT 46305160 t= 3.5
+RECV t= 3.92 len= 124 b'[SceLncUtil] W:\\Build\\J03984647\\vsh\\common_lib\\lnc_util\\src\\lnc_util_ipc_client.cpp(382) getAppStatus: LNC_ISOK::0x80940004\n'
+RECV t= 3.95 len= 115 b'[7627.247] [AniketosHEN] info: boot level normal (previous normal, unfinished=0, restarted=0, ended by the user=0)\n'
+RECV t= 7.65 len= 47 b'[7630.950] [AniketosHEN] info: boot step: util\n'
+PORTS t= 10.67 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 15.68 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 20.7 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 25.72 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 30.74 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 35.75 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 40.77 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 45.79 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 50.8 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+RECV t= 52.82 len= 96 b'[7676.120] [AniketosHEN] warn: util ready timeout -- continuing (process may still be starting)\n'
+RECV t= 52.82 len= 49 b'[7676.120] [AniketosHEN] info: boot step: daemon\n'
+PORTS t= 55.84 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 60.85 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 65.87 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 70.88 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 75.9 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 80.92 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 85.94 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 90.95 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 95.97 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 100.98 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+RECV t= 103.0 len= 66 b'[7726.302] [AniketosHEN] warn: daemon ready timeout -- continuing\n'
+RECV t= 103.0 len= 55 b'[7726.302] [AniketosHEN] info: boot step: toolbox wait\n'
+PORTS t= 106.02 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 111.04 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 116.06 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 121.07 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 126.09 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 131.11 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 136.12 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 141.14 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+PORTS t= 146.16 9020:closed 9021:open 9022:closed 5055:closed 9047:closed 9048:closed 9088:closed
+RECV t= 148.05 len= 86 b'[7771.347] [AniketosHEN] warn: Toolbox not ready after 45 s; starting payloads anyway\n'
+RECV t= 148.05 len= 47 b'[7771.348] [AniketosHEN] info: boot step: done\n'
+EOF t= 148.16
+DONE total= 685

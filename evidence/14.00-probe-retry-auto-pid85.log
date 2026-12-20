@@ -1,0 +1,5 @@
+2026-12-19 probe757 tail/tableB miss auto-retry recovery (via scripts/probe_retry.py)
+- First attempt on this boot: pid81, P756$ hit=-1 verifyOk=0 rootFinal=0 (VERDICT 81).
+- Automatic retry drive: Circle -> Cross (fresh User's Guide WebContent), with Cross nudges while no P756A appeared.
+- Retry attempt pid85: P756$ leak=c2:p236:0xffffff8017424000:z2046|slide=0x4880000|ready=1|hit=4096|rootOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|VERDICT 85; TCP 9021 open.
+- Script output: "attempt pid=85 started" then "SUCCESS pid=85 leak=c2:p236:0xffffff8017424000:z2046 9021 open after 0.00s".

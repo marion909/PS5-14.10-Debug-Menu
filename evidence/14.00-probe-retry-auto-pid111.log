@@ -1,0 +1,21 @@
+2026-12-19 probe757 tail/tableB miss auto-retry recovery (beacon excerpt from host.log)
+- miss pid=101 -> retry pid=102 hit (leak=c2:p10, hit=14, verifyOk=1, rootFinal=1)
+- miss pid=104 -> retry pid=105 hit (leak=c2:p4, hit=14, verifyOk=1, rootFinal=1)
+- miss pid=109 -> miss pid=110 -> retry pid=111 hit (leak=c2:p17, hit=14, verifyOk=1, rootFinal=1)
+
+[LOG] beacon P756$ leak=none|slide=0x4880000|ready=0|hit=-1|rootOk=0|pid=101|dmap=0x0|alias=0x0|pageOk=0|aliasOk=0|verifyOk=0|rootFinal=0|cleanup=8234|rangeEnd=8233|testOk=0|copyOk=0|gpuDirect=0|liveCred=0x0|jitBits=0|jxOk=0|elfOk=0|elfSrc=|elfErr=|elfLoads=0|elfRela=0|elfSym=0|elfUnres=0|chunksOk=0|imageOk=0|rxWr=-999|bssEndOk=0|stubOk=0|dlOk=0|dlOut=0x0|entryOut=-999|entryOk=0
+[LOG] beacon VERDICT 101
+[LOG] beacon P756$ leak=c2:p10:0xffffff8017424000:z2046|slide=0x4880000|ready=1|hit=14|rootOk=1|pid=102|dmap=0xffff8ebd00000000|alias=0xffff8ec586514064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffff8ebd0baeb400|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=|elfLoads=3|elfRela=140|elfSym=24|elfUnres=0|chunksOk=8|imageOk=1|rxWr=8|bssEndOk=1|stubOk=1|dlOk=0|dlOut=0x0|entryOut=0|entryOk=1
+[LOG] beacon VERDICT 102
+[LOG] beacon P756$ leak=none|slide=0x4880000|ready=0|hit=-1|rootOk=0|pid=104|dmap=0x0|alias=0x0|pageOk=0|aliasOk=0|verifyOk=0|rootFinal=0|cleanup=8234|rangeEnd=8233|testOk=0|copyOk=0|gpuDirect=0|liveCred=0x0|jitBits=0|jxOk=0|elfOk=0|elfSrc=|elfErr=|elfLoads=0|elfRela=0|elfSym=0|elfUnres=0|chunksOk=0|imageOk=0|rxWr=-999|bssEndOk=0|stubOk=0|dlOk=0|dlOut=0x0|entryOut=-999|entryOk=0
+[LOG] beacon VERDICT 104
+[LOG] beacon P756$ leak=c2:p4:0xffffff80142fc000:z2046|slide=0x4880000|ready=1|hit=14|rootOk=1|pid=105|dmap=0xffff8ebd00000000|alias=0xffff8ec586514064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffff8ebd24f57800|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=|elfLoads=3|elfRela=140|elfSym=24|elfUnres=0|chunksOk=8|imageOk=1|rxWr=8|bssEndOk=1|stubOk=1|dlOk=0|dlOut=0x0|entryOut=0|entryOk=1
+[LOG] beacon VERDICT 105
+[LOG] beacon P756$ leak=c2:p13:0xffffff80142fc000:z2046|slide=0x4880000|ready=1|hit=4096|rootOk=1|pid=107|dmap=0xffff8ebd00000000|alias=0xffff8ec586514064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffff8ebd2f9a6600|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=|elfLoads=3|elfRela=140|elfSym=24|elfUnres=0|chunksOk=8|imageOk=1|rxWr=8|bssEndOk=1|stubOk=1|dlOk=0|dlOut=0x0|entryOut=0|entryOk=1
+[LOG] beacon VERDICT 107
+[LOG] beacon P756$ leak=none|slide=0x4880000|ready=0|hit=-1|rootOk=0|pid=109|dmap=0x0|alias=0x0|pageOk=0|aliasOk=0|verifyOk=0|rootFinal=0|cleanup=8234|rangeEnd=8233|testOk=0|copyOk=0|gpuDirect=0|liveCred=0x0|jitBits=0|jxOk=0|elfOk=0|elfSrc=|elfErr=|elfLoads=0|elfRela=0|elfSym=0|elfUnres=0|chunksOk=0|imageOk=0|rxWr=-999|bssEndOk=0|stubOk=0|dlOk=0|dlOut=0x0|entryOut=-999|entryOk=0
+[LOG] beacon VERDICT 109
+[LOG] beacon P756$ leak=none|slide=0x4880000|ready=0|hit=-1|rootOk=0|pid=110|dmap=0x0|alias=0x0|pageOk=0|aliasOk=0|verifyOk=0|rootFinal=0|cleanup=8234|rangeEnd=8233|testOk=0|copyOk=0|gpuDirect=0|liveCred=0x0|jitBits=0|jxOk=0|elfOk=0|elfSrc=|elfErr=|elfLoads=0|elfRela=0|elfSym=0|elfUnres=0|chunksOk=0|imageOk=0|rxWr=-999|bssEndOk=0|stubOk=0|dlOk=0|dlOut=0x0|entryOut=-999|entryOk=0
+[LOG] beacon VERDICT 110
+[LOG] beacon P756$ leak=c2:p17:0xffffff80142fc000:z2046|slide=0x4880000|ready=1|hit=14|rootOk=1|pid=111|dmap=0xffff8ebd00000000|alias=0xffff8ec586514064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffff8ebd27520e00|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=|elfLoads=3|elfRela=140|elfSym=24|elfUnres=0|chunksOk=8|imageOk=1|rxWr=8|bssEndOk=1|stubOk=1|dlOk=0|dlOut=0x0|entryOut=0|entryOk=1
+[LOG] beacon VERDICT 111

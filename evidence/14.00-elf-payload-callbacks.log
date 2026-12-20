@@ -1,0 +1,11 @@
+# PS5 14.00 standalone ELF payload tests delivered through the stable elfldr socksrv TCP 9021 loader
+# Both payloads call payload_args->getpid (libkernel_web RVA 0x1ba50) + 0xa as the raw syscall instruction.
+
+## hello_thunk.elf (4170 bytes) sent to PS5 TCP 9021
+RECV b'HELLO_VIA_THUNK\n'
+EOF after 0.04 b'HELLO_VIA_THUNK\n'
+
+## net_thunk.elf (4255 bytes) sent to PS5 TCP 9021; PS5 connects back to PC 192.168.1.33:1234
+SENT 4255
+ACCEPT ('192.168.1.185', 53231)
+RECV b'NET_PAYLOAD_OK_FROM_PS5\n'

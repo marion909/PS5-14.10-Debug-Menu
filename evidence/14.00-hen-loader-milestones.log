@@ -1,0 +1,270 @@
+# Selected successful-run beacons from host.log (probe731 -> probe749)
+# Full probe749 run: evidence/14.00-elfldr-payload-init-host.log
+
+## probe731 — multi-segment ELF64 PIE + RELATIVE relocations
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x00100c8c
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P731J0 proc=0xffffe4ffc4400000|pucredAt=0xffffe4ffc4400040|liveCred=0xffffe4f724902600|oldCred=0xffffe4f7058ba000|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P731J1 cred=0xffffe4f724902600|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P731J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P731JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P731JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P731JX step=map|rx=0x200e9c000|rw=0x200ea0000|rxOk=1|rwOk=1|wrote=1|elfOk=1|eType=3|eEntry=0x120|ePh=3|loads=2|pFilesz=0x25b|rela=2|other=0|nprep=1|cprep=1|ctx=0x10003f1d20|entry=0x200e9c120|err=0|next=write|phase=jit_exec
+[LOG] beacon P731JX step=write|seek=0,0|w=4096|r=4096|ok=1|rw=0x200ea0000|err=0|next=call|phase=jit_exec
+[LOG] beacon P731JX step=call|eax=0x484f4d45|ret=0x484f4d45|retOk=1|pid=82|pidRet=82|pidOk=1|notifyRet=0|notifyOk=1|sum=500500|sumOk=1|reloc=0x12345679|relocOk=1|mem=0x1122334455667788|magicOut=0x1122334455667788|memOk=1|CODEEXEC=1|err=0|phase=verify
+[LOG] beacon P731K alias=0xffffe4ff9f954064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=0
+[LOG] beacon P731$ leak=c2:p216:0xffffff8014734000:z2046|slide=0x1dcc0000|ready=1|hit=1024|rootOk=1|pid=82|dmap=0xffffe4f700000000|alias=0xffffe4ff9f954064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffe4f724902600|jitBits=1|jxOk=1|elfOk=1|elfLoads=2|elfRela=2|jxRet=0x484f4d45|jxRetOk=1|jxPidOk=1|jxNotifyOk=1|jxSumOk=1|jxRelocOk=1|jxMem=0x1122334455667788|phase=cleanup|err=0
+[LOG] beacon VERDICT 82
+
+## probe732 — dynamic JUMP_SLOT imports/GOT resolution
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x0010082e
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P732J0 proc=0xffffe4ffcca1a6d0|pucredAt=0xffffe4ffcca1a710|liveCred=0xffffe4f724929e00|oldCred=0xffffe4f7058bbe00|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P732J1 cred=0xffffe4f724929e00|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P732J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P732JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P732JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P732JX step=map|rx=0x200cdc000|rw=0x200ce0000|rxOk=1|rwOk=1|wrote=1|elfOk=1|eType=3|eEntry=0x120|ePh=3|loads=2|pFilesz=0x400|rela=2|sym=2|unres=0|other=0|nprep=1|cprep=1|ctx=0x10003f1d20|entry=0x200cdc120|err=0|next=write|phase=jit_exec
+[LOG] beacon P732JX step=write|seek=0,0|w=4096|r=4096|ok=1|rw=0x200ce0000|err=0|next=call|phase=jit_exec
+[LOG] beacon P732JX step=call|eax=0x484f4d45|ret=0x484f4d45|retOk=1|pid=85|pidRet=85|pidOk=1|notifyRet=0|notifyOk=1|sum=500500|sumOk=1|reloc=0x12345679|relocOk=1|errno=0x8154e5258|errnoOk=1|mem=0x1122334455667788|magicOut=0x1122334455667788|memOk=1|CODEEXEC=1|err=0|phase=verify
+[LOG] beacon P732K alias=0xffffe4ff9f954064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=0
+[LOG] beacon P732$ leak=c2:p193:0xffffff8014768000:z2046|slide=0x1dcc0000|ready=1|hit=1024|rootOk=1|pid=85|dmap=0xffffe4f700000000|alias=0xffffe4ff9f954064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffe4f724929e00|jitBits=1|jxOk=1|elfOk=1|elfLoads=2|elfRela=2|elfSym=2|elfUnres=0|jxRet=0x484f4d45|jxRetOk=1|jxPidOk=1|jxNotifyOk=1|jxSumOk=1|jxRelocOk=1|jxErrnoOk=1|jxMem=0x1122334455667788|phase=cleanup|err=0
+[LOG] beacon VERDICT 85
+
+## probe733 — multi-page 0x3000 ELF + dynsym/imports
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x0010012c
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P733J0 proc=0xffffe4ffcca199e0|pucredAt=0xffffe4ffcca19a20|liveCred=0xffffe4f72bb29e00|oldCred=0xffffe4f76df02600|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P733J1 cred=0xffffe4f72bb29e00|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P733J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P733JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P733JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P733JX step=map|rx=0x2001e0000|rw=0x2001e4000|rxOk=1|rwOk=1|wrote=1|img=0x3000|elfOk=1|eType=3|eEntry=0x120|ePh=3|loads=2|pFilesz=0x410|rela=2|sym=2|unres=0|other=0|nprep=1|cprep=1|ctx=0x10003f3f20|entry=0x2001e0120|err=0|next=write|phase=jit_exec
+[LOG] beacon P733JX step=write|seek=0,0|w=12288|r=12288|ok=1|rw=0x2001e4000|err=0|next=call|phase=jit_exec
+[LOG] beacon P733JX step=call|eax=0x484f4d45|ret=0x484f4d45|retOk=1|pid=86|pidRet=86|pidOk=1|notifyRet=0|notifyOk=1|sum=500500|sumOk=1|reloc=0x12345679|relocOk=1|errno=0x80663d258|errnoOk=1|mem=0x1122334455667788|magicOut=0x1122334455667788|memOk=1|CODEEXEC=1|err=0|phase=verify
+[LOG] beacon P733K alias=0xffffe4ff9f954064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=0
+[LOG] beacon P733$ leak=c2:p28:0xffffff80148c4000:z2046|slide=0x1dcc0000|ready=1|hit=1024|rootOk=1|pid=86|dmap=0xffffe4f700000000|alias=0xffffe4ff9f954064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffe4f72bb29e00|jitBits=1|jxOk=1|elfOk=1|elfLoads=2|elfRela=2|elfSym=2|elfUnres=0|jxRet=0x484f4d45|jxRetOk=1|jxPidOk=1|jxNotifyOk=1|jxSumOk=1|jxRelocOk=1|jxErrnoOk=1|jxMem=0x1122334455667788|phase=cleanup|err=0
+[LOG] beacon VERDICT 86
+
+## probe734 — 64KB ELF image / 4 chunk rounds
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x0010000c
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P734J0 proc=0xffffe4ffcdb04cf0|pucredAt=0xffffe4ffcdb04d30|liveCred=0xffffe4f724e14e00|oldCred=0xffffe4f724e16400|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P734J1 cred=0xffffe4f724e14e00|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P734J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P734JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P734JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P734JX step=map|rx=0x200e6c000|rw=0x200e7c000|rxOk=1|rwOk=1|trunc=0|wrote=1|img=0x10000|chunks=4|elfOk=1|eType=3|eEntry=0x120|ePh=3|loads=2|pFilesz=0x410|rela=2|sym=2|unres=0|other=0|nprep=1|cprep=1|ctx=0x10002f97f0|entry=0x200e6c120|err=0|next=write|phase=jit_exec
+[LOG] beacon P734JX step=write|chunk=0|ok=1|seek=0|w=16384|len=16384|chunksOk=1|rw=0x200e7c000|err=0|next=write|phase=jit_exec
+[LOG] beacon P734JX step=write|chunk=1|ok=1|seek=16384|w=16384|len=16384|chunksOk=2|rw=0x200e7c000|err=0|next=write|phase=jit_exec
+[LOG] beacon P734JX step=write|chunk=2|ok=1|seek=32768|w=16384|len=16384|chunksOk=3|rw=0x200e7c000|err=0|next=write|phase=jit_exec
+[LOG] beacon P734JX step=write|chunk=3|ok=1|seek=49152|w=16384|len=16384|chunksOk=4|rw=0x200e7c000|err=0|next=final|phase=jit_exec
+[LOG] beacon P734JX step=final|seek=0|r=65536|want=65536|ok=1|chunksOk=4|rw=0x200e7c000|err=0|next=call|phase=jit_exec
+[LOG] beacon P734JX step=call|eax=0x484f4d45|ret=0x484f4d45|retOk=1|pid=97|pidRet=97|pidOk=1|notifyRet=0|notifyOk=1|sum=500500|sumOk=1|reloc=0x12345679|relocOk=1|errno=0x83fc71258|errnoOk=1|mem=0x1122334455667788|magicOut=0x1122334455667788|memOk=1|CODEEXEC=1|err=0|phase=verify
+[LOG] beacon P734K alias=0xffffe4ff9f954064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=0
+[LOG] beacon P734$ leak=c2:p56:0xffffff8014734000:z2046|slide=0x1dcc0000|ready=1|hit=3072|rootOk=1|pid=97|dmap=0xffffe4f700000000|alias=0xffffe4ff9f954064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffe4f724e14e00|jitBits=1|jxOk=1|elfOk=1|elfLoads=2|elfRela=2|elfSym=2|elfUnres=0|chunksOk=4|jxRet=0x484f4d45|jxRetOk=1|jxPidOk=1|jxNotifyOk=1|jxSumOk=1|jxRelocOk=1|jxErrnoOk=1|jxMem=0x1122334455667788|phase=cleanup|err=0
+[LOG] beacon VERDICT 97
+
+## probe736 — real libc/libkernel imports
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x001007e6
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P736J0 proc=0xffffe4ffce3099e0|pucredAt=0xffffe4ffce309a20|liveCred=0xffffe4f727e31400|oldCred=0xffffe4f768c73800|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P736J1 cred=0xffffe4f727e31400|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P736J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P736JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P736JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P736JX step=map|rx=0x2000cc000|rw=0x2000dc000|rxOk=1|rwOk=1|trunc=0|wrote=1|img=0x10000|chunks=4|elfOk=1|eType=3|eEntry=0x120|ePh=3|loads=2|pFilesz=0x6ee|rela=2|sym=7|unres=0|other=0|res=nidtab|resOk=1|resCnt=8|resErr=|al=1|nm=1|sm=1|libk=0x80888c000|libc=0x80a098000|nprep=1|cprep=1|ctx=0x10003f97f0|entry=0x2000cc120|err=0|next=write|phase=jit_exec
+[LOG] beacon P736JX step=write|chunk=0|ok=1|seek=0|w=16384|len=16384|chunksOk=1|rw=0x2000dc000|err=0|next=write|phase=jit_exec
+[LOG] beacon P736JX step=write|chunk=1|ok=1|seek=16384|w=16384|len=16384|chunksOk=2|rw=0x2000dc000|err=0|next=write|phase=jit_exec
+[LOG] beacon P736JX step=write|chunk=2|ok=1|seek=32768|w=16384|len=16384|chunksOk=3|rw=0x2000dc000|err=0|next=write|phase=jit_exec
+[LOG] beacon P736JX step=write|chunk=3|ok=1|seek=49152|w=16384|len=16384|chunksOk=4|rw=0x2000dc000|err=0|next=final|phase=jit_exec
+[LOG] beacon P736JX step=final|seek=0|r=65536|want=65536|ok=1|chunksOk=4|rw=0x2000dc000|err=0|next=call|phase=jit_exec
+[LOG] beacon P736JX step=call|eax=0x484f4d45|ret=0x484f4d45|retOk=1|pid=108|pidRet=108|getpidRet=108|pidOk=1|notifyRet=0|notifyOk=1|sum=500500|sumOk=1|reloc=0x12345679|relocOk=1|malloc=0x880117ca0|mallocOk=1|strlen=5|strlenOk=1|memData=1|mem=0x1122334455667788|magicOut=0x1122334455667788|memOk=1|CODEEXEC=1|err=0|phase=verify
+[LOG] beacon P736K alias=0xffffe4ff9f954064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=0
+[LOG] beacon P736$ leak=c2:p71:0xffffff801471c000:z2046|slide=0x1dcc0000|ready=1|hit=3072|rootOk=1|pid=108|dmap=0xffffe4f700000000|alias=0xffffe4ff9f954064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffe4f727e31400|jitBits=1|jxOk=1|elfOk=1|elfLoads=2|elfRela=2|elfSym=7|elfUnres=0|chunksOk=4|res=nidtab|resOk=1|resCnt=8|jxRet=0x484f4d45|jxRetOk=1|jxPidOk=1|jxNotifyOk=1|jxSumOk=1|jxRelocOk=1|jxMallocOk=1|jxStrlenOk=1|jxMem=0x1122334455667788|phase=cleanup|err=0
+[LOG] beacon VERDICT 108
+
+## probe737 — 256KB ELF image / 16 chunk rounds
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x00100a1c
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P737J0 proc=0xffffe4ffce30a6d0|pucredAt=0xffffe4ffce30a710|liveCred=0xffffe4f727d59400|oldCred=0xffffe4f728058000|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P737J1 cred=0xffffe4f727d59400|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P737J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P737JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P737JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P737JX step=map|rx=0x200848000|rw=0x200888000|rxOk=1|rwOk=1|trunc=0|wrote=1|img=0x40000|chunks=16|src=embed|len=6920|elfOk=1|eType=3|eEntry=0x120|ePh=3|loads=2|pFilesz=0x6ee|rela=2|sym=7|unres=0|other=0|res=nidtab|resOk=1|resCnt=8|resErr=|al=1|nm=1|sm=1|libk=0x8172d4000|libc=0x81ea5c000|nprep=1|cprep=1|ctx=0x10002f97f0|entry=0x200848120|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=0|ok=1|seek=0|w=16384|len=16384|chunksOk=1|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=1|ok=1|seek=16384|w=16384|len=16384|chunksOk=2|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=2|ok=1|seek=32768|w=16384|len=16384|chunksOk=3|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=3|ok=1|seek=49152|w=16384|len=16384|chunksOk=4|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=4|ok=1|seek=65536|w=16384|len=16384|chunksOk=5|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=5|ok=1|seek=81920|w=16384|len=16384|chunksOk=6|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=6|ok=1|seek=98304|w=16384|len=16384|chunksOk=7|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=7|ok=1|seek=114688|w=16384|len=16384|chunksOk=8|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=8|ok=1|seek=131072|w=16384|len=16384|chunksOk=9|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=9|ok=1|seek=147456|w=16384|len=16384|chunksOk=10|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=10|ok=1|seek=163840|w=16384|len=16384|chunksOk=11|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=11|ok=1|seek=180224|w=16384|len=16384|chunksOk=12|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=12|ok=1|seek=196608|w=16384|len=16384|chunksOk=13|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=13|ok=1|seek=212992|w=16384|len=16384|chunksOk=14|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=14|ok=1|seek=229376|w=16384|len=16384|chunksOk=15|rw=0x200888000|err=0|next=write|phase=jit_exec
+[LOG] beacon P737JX step=write|chunk=15|ok=1|seek=245760|w=16384|len=16384|chunksOk=16|rw=0x200888000|err=0|next=final|phase=jit_exec
+[LOG] beacon P737JX step=final|seek=0|r=262144|want=262144|ok=1|chunksOk=16|rw=0x200888000|err=0|next=call|phase=jit_exec
+[LOG] beacon P737JX step=call|eax=0x484f4d45|ret=0x484f4d45|retOk=1|pid=109|pidRet=109|getpidRet=109|pidOk=1|notifyRet=0|notifyOk=1|sum=500500|sumOk=1|reloc=0x12345679|relocOk=1|malloc=0x88027b620|mallocOk=1|strlen=5|strlenOk=1|memData=1|mem=0x1122334455667788|magicOut=0x1122334455667788|memOk=1|CODEEXEC=1|err=0|phase=verify
+[LOG] beacon P737K alias=0xffffe4ff9f954064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=0
+[LOG] beacon P737$ leak=c2:p245:0xffffff801471c000:z2046|slide=0x1dcc0000|ready=1|hit=14|rootOk=1|pid=109|dmap=0xffffe4f700000000|alias=0xffffe4ff9f954064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffe4f727d59400|jitBits=1|jxOk=1|elfOk=1|elfSrc=embed|elfLoads=2|elfRela=2|elfSym=7|elfUnres=0|chunksOk=16|res=nidtab|resOk=1|resCnt=8|jxRet=0x484f4d45|jxRetOk=1|jxPidOk=1|jxNotifyOk=1|jxSumOk=1|jxRelocOk=1|jxMallocOk=1|jxStrlenOk=1|jxMem=0x1122334455667788|phase=cleanup|err=0
+[LOG] beacon VERDICT 109
+
+## probe738 — XHR binary fetch (x-user-defined)
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x001009f2
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P738J0 proc=0xffffe4ffce308000|pucredAt=0xffffe4ffce308040|liveCred=0xffffe4f72cbec800|oldCred=0xffffe4f72d39d000|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P738J1 cred=0xffffe4f72cbec800|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P738J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P738JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P738JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P738JX step=map|rx=0x200270000|rw=0x2002b0000|rxOk=1|rwOk=1|trunc=0|wrote=1|img=0x40000|chunks=16|src=xhrtext|len=6920|xfErr=ab1:The object does not support the oper|elfOk=1|eType=3|eEntry=0x120|ePh=3|loads=2|pFilesz=0x6ee|rela=2|sym=7|unres=0|other=0|res=nidtab|resOk=1|resCnt=8|resErr=|al=1|nm=1|sm=1|libk=0x827b68000|libc=0x82a990000|nprep=1|cprep=1|ctx=0x10003f97f0|entry=0x200270120|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=0|ok=1|seek=0|w=16384|len=16384|chunksOk=1|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=1|ok=1|seek=16384|w=16384|len=16384|chunksOk=2|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=2|ok=1|seek=32768|w=16384|len=16384|chunksOk=3|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=3|ok=1|seek=49152|w=16384|len=16384|chunksOk=4|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=4|ok=1|seek=65536|w=16384|len=16384|chunksOk=5|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=5|ok=1|seek=81920|w=16384|len=16384|chunksOk=6|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=6|ok=1|seek=98304|w=16384|len=16384|chunksOk=7|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=7|ok=1|seek=114688|w=16384|len=16384|chunksOk=8|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=8|ok=1|seek=131072|w=16384|len=16384|chunksOk=9|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=9|ok=1|seek=147456|w=16384|len=16384|chunksOk=10|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=10|ok=1|seek=163840|w=16384|len=16384|chunksOk=11|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=11|ok=1|seek=180224|w=16384|len=16384|chunksOk=12|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=12|ok=1|seek=196608|w=16384|len=16384|chunksOk=13|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=13|ok=1|seek=212992|w=16384|len=16384|chunksOk=14|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=14|ok=1|seek=229376|w=16384|len=16384|chunksOk=15|rw=0x2002b0000|err=0|next=write|phase=jit_exec
+[LOG] beacon P738JX step=write|chunk=15|ok=1|seek=245760|w=16384|len=16384|chunksOk=16|rw=0x2002b0000|err=0|next=final|phase=jit_exec
+[LOG] beacon P738JX step=final|seek=0|r=262144|want=262144|ok=1|chunksOk=16|rw=0x2002b0000|err=0|next=call|phase=jit_exec
+[LOG] beacon P738JX step=call|eax=0x484f4d45|ret=0x484f4d45|retOk=1|pid=120|pidRet=120|getpidRet=120|pidOk=1|notifyRet=0|notifyOk=1|sum=500500|sumOk=1|reloc=0x12345679|relocOk=1|malloc=0x880405880|mallocOk=1|strlen=5|strlenOk=1|memData=1|mem=0x1122334455667788|magicOut=0x1122334455667788|memOk=1|CODEEXEC=1|err=0|phase=verify
+[LOG] beacon P738K alias=0xffffe4ff9f954064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=0
+[LOG] beacon P738$ leak=c2:p203:0xffffff801471c000:z2046|slide=0x1dcc0000|ready=1|hit=14|rootOk=1|pid=120|dmap=0xffffe4f700000000|alias=0xffffe4ff9f954064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffe4f72cbec800|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=ab1:The object does not support the oper|elfLoads=2|elfRela=2|elfSym=7|elfUnres=0|chunksOk=16|res=nidtab|resOk=1|resCnt=8|jxRet=0x484f4d45|jxRetOk=1|jxPidOk=1|jxNotifyOk=1|jxSumOk=1|jxRelocOk=1|jxMallocOk=1|jxStrlenOk=1|jxMem=0x1122334455667788|phase=cleanup|err=0
+[LOG] beacon VERDICT 120
+
+## probe739 — real AniketosHEN.elf loaded/relocated
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x00100090
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P739J0 proc=0xffffe4ffcd78e6d0|pucredAt=0xffffe4ffcd78e710|liveCred=0xffffe4f724e59c00|oldCred=0xffffe4f72cb7d600|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P739J1 cred=0xffffe4f724e59c00|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P739J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P739JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P739JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P739JX step=map|rx=0x200b1c000|rw=0x2013a4000|rxOk=1|rwOk=1|trunc=0|wrote=1|img=0x888000|copyRounds=182|src=xhrtext|len=8813968|xfErr=|elfOk=1|eType=3|eEntry=0x29a84|ePh=4|loads=3|pFilesz=0x85e712|rela=439|sym=81|unres=0|other=0|res=nidtab|resOk=1|resCnt=78|resErr=|al=1|nm=1|sm=1|libk=0x82f274000|libc=0x8224b0000|nprep=1|cprep=1|ctx=0x10003f97f0|entry=0x200b45a84|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=1|off=0xc000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=2|off=0x18000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=20|off=0xf0000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=40|off=0x1e0000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=60|off=0x2d0000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=80|off=0x3c0000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=100|off=0x4b0000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=120|off=0x5a0000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=140|off=0x690000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=160|off=0x780000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=180|off=0x870000|ok=1|want=182|rw=0x2013a4000|err=0|next=write|phase=jit_exec
+[LOG] beacon P739JX step=write|rounds=182|off=0x888000|ok=1|want=182|rw=0x2013a4000|err=0|next=final|phase=jit_exec
+[LOG] beacon P739JX step=final|seek=0|r=8945664|want=8945664|ok=1|rounds=182|rw=0x2013a4000|err=0|next=rbcheck|phase=jit_exec
+[LOG] beacon P739JX step=rbcheck|io=0,16,16,16,0,32|v0=0x200b285a0|e0=0x200b285a0|v1=0x200b285f0|e1=0x200b285f0|v2=0x82f2e91d0|e2=0x82f2e91d0|v3=0x82f2789a0|e3=0x82f2789a0|imageOk=1|phase=verify|err=0
+[LOG] beacon P739K alias=0xffffe4ff9f954064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=0
+[LOG] beacon P739$ leak=c2:p2:0xffffff801471c000:z2046|slide=0x1dcc0000|ready=1|hit=4096|rootOk=1|pid=121|dmap=0xffffe4f700000000|alias=0xffffe4ff9f954064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffe4f724e59c00|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=|elfLoads=3|elfRela=439|elfSym=81|elfUnres=0|chunksOk=182|imageOk=1|jxOff=0x888000|res=nidtab|resOk=1|resCnt=78|jxRet=0x0|jxRetOk=0|jxPidOk=0|jxNotifyOk=0|jxSumOk=0|jxRelocOk=0|jxMallocOk=0|jxStrlenOk=0|jxMem=0x0|phase=cleanup|err=0
+[LOG] beacon VERDICT 121
+
+## probe745 — real AniketosHEN.elf _start entry proof
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x00100d5a
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P745J0 proc=0xffffdfb7c966e6d0|pucredAt=0xffffdfb7c966e710|liveCred=0xffffdfaf29401000|oldCred=0xffffdfaf0520f200|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P745J1 cred=0xffffdfaf29401000|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P745J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P745JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P745JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P745JX step=map|rx=0x200aa0000|rw=0x201328000|rxOk=1|rwOk=1|trunc=0|wrote=1|img=0x888000|copyRounds=182|src=xhrtext|len=8813968|xfErr=|elfOk=1|eType=3|eEntry=0x29a84|ePh=4|loads=3|pFilesz=0x85e712|rela=439|sym=81|unres=0|other=0|res=nidtab|resOk=1|resCnt=78|resErr=|al=1|nm=1|sm=1|libk=0x802520000|libc=0x8220c4000|nprep=1|cprep=1|ctx=0x10003f97f0|entry=0x200ac9a84|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=1|off=0xc000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=2|off=0x18000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=20|off=0xf0000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=40|off=0x1e0000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=60|off=0x2d0000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=80|off=0x3c0000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=100|off=0x4b0000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=120|off=0x5a0000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=140|off=0x690000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=160|off=0x780000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=180|off=0x870000|ok=1|want=182|rw=0x201328000|err=0|next=write|phase=jit_exec
+[LOG] beacon P745JX step=write|rounds=182|off=0x888000|ok=1|want=182|rw=0x201328000|err=0|next=final|phase=jit_exec
+[LOG] beacon P745JX step=final|seek=0|r=8945664|want=8945664|ok=1|rounds=182|rw=0x201328000|err=0|next=rbcheck|phase=jit_exec
+[LOG] beacon P745JX step=rbcheck|io=0,16,16,16,0,32|s3=0|rxWr=8|bssEnd=0x201314500|bssEndOk=1|v0=0x200aac5a0|e0=0x200aac5a0|v1=0x200aac5f0|e1=0x200aac5f0|v2=0x8025951d0|e2=0x8025951d0|v3=0x8025249a0|e3=0x8025249a0|imageOk=1|next=stub|phase=jit_exec|err=0
+[LOG] beacon P745JX step=stub|eax=0x41414141|ret=0x41414141|stubOk=1|rxWr=8|imageOk=1|next=dlcall|phase=jit_exec|err=0
+[LOG] beacon P745JX step=dlcall|eax=0x80020003|raw=0x80020003|out=0x0|hint=0x802530b50|dlOk=0|next=call|phase=jit_exec|err=3
+[LOG] beacon P745JX step=entry|eax=0xfffffff2|ret=0xfffffff2|outRaw=0xfffffff2|out=-14|entryOk=1|imageOk=1|CODEEXEC=1|phase=verify|err=3
+[LOG] beacon P745K alias=0xffffdfb79e084064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=3
+[LOG] beacon P745$ leak=c2:p3:0xffffff800a814000:z2046|slide=0x1c3f0000|ready=1|hit=14|rootOk=1|pid=84|dmap=0xffffdfaf00000000|alias=0xffffdfb79e084064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffdfaf29401000|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=|elfLoads=3|elfRela=439|elfSym=81|elfUnres=0|chunksOk=182|imageOk=1|rxWr=8|bssEndOk=1|stubOk=1|dlOk=0|dlOut=0x0|entryOut=-14|entryOk=1|jxOff=0x888000|res=nidtab|resOk=1|resCnt=78|jxRet=0xfffffff2|jxRetOk=0|jxPidOk=0|jxNotifyOk=0|jxSumOk=0|jxRelocOk=0|jxMallocOk=0|jxStrlenOk=0|jxMem=0x0|phase=cleanup|err=3
+[LOG] beacon VERDICT 84
+
+## probe747 — real elfldr-1360.elf load/relocate/_start
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x00100864
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P747J0 proc=0xffffb7e0cc8d0000|pucredAt=0xffffb7e0cc8d0040|liveCred=0xffffb7d82490dc00|oldCred=0xffffb7d828b17200|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P747J1 cred=0xffffb7d82490dc00|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=jit_write|err=0
+[LOG] beacon P747J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P747JX step=create|execFd=8234|err=0|next=alias|phase=jit_exec
+[LOG] beacon P747JX step=alias|execFd=8234|writeFd=8235|err=0|next=map|phase=jit_exec
+[LOG] beacon P747JX step=map|rx=0x2003d0000|rw=0x200430000|rxOk=1|rwOk=1|trunc=0|wrote=1|img=0x60000|copyRounds=8|src=xhrtext|len=397024|xfErr=|elfOk=1|eType=3|eEntry=0x46b8|ePh=4|loads=3|pFilesz=0x55a20|rela=140|sym=24|unres=0|other=0|res=nidtab|resOk=1|resCnt=24|resErr=|al=1|nm=1|sm=1|libk=0x8138cc000|libc=0x81e7fc000|nprep=1|cprep=1|ctx=0x10003f97f0|entry=0x2003d46b8|err=0|next=write|phase=jit_exec
+[LOG] beacon P747JX step=write|rounds=1|off=0xc000|ok=1|want=8|rw=0x200430000|err=0|next=write|phase=jit_exec
+[LOG] beacon P747JX step=write|rounds=2|off=0x18000|ok=1|want=8|rw=0x200430000|err=0|next=write|phase=jit_exec
+[LOG] beacon P747JX step=write|rounds=8|off=0x60000|ok=1|want=8|rw=0x200430000|err=0|next=final|phase=jit_exec
+[LOG] beacon P747JX step=final|seek=0|r=393216|want=393216|ok=1|rounds=8|rw=0x200430000|err=0|next=rbcheck|phase=jit_exec
+[LOG] beacon P747JX step=rbcheck|io=0,16,16,16,0,32|s3=0|rxWr=8|bssEnd=0x20042d328|bssEndOk=1|v0=0x2003e4a54|e0=0x2003e4a54|v1=0x8000005f|e1=0x8000005f|v2=0x81e800ee0|e2=0x81e800ee0|v3=0x81e7ffe80|e3=0x81e7ffe80|imageOk=1|next=stub|phase=jit_exec|err=0
+[LOG] beacon P747JX step=stub|eax=0x41414141|ret=0x41414141|stubOk=1|rxWr=8|imageOk=1|next=dlcall|phase=jit_exec|err=0
+[LOG] beacon P747JX step=dlcall|eax=0x80020003|raw=0x80020003|out=0x0|hint=0x8138dcb50|dlOk=0|next=call|phase=jit_exec|err=3
+[LOG] beacon P747JX step=entry|eax=0xfffffff2|ret=0xfffffff2|outRaw=0xfffffff2|out=-14|entryOk=1|imageOk=1|CODEEXEC=1|phase=verify|err=3
+[LOG] beacon P747K alias=0xffffb7e096114064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=3
+[LOG] beacon P747$ leak=c2:p242:0xffffff8019cf8000:z2046|slide=0x14480000|ready=1|hit=7168|rootOk=1|pid=102|dmap=0xffffb7d800000000|alias=0xffffb7e096114064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffb7d82490dc00|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=|elfLoads=3|elfRela=140|elfSym=24|elfUnres=0|chunksOk=8|imageOk=1|rxWr=8|bssEndOk=1|stubOk=1|dlOk=0|dlOut=0x0|entryOut=-14|entryOk=1|jxOff=0x60000|res=nidtab|resOk=1|resCnt=24|jxRet=0xfffffff2|jxRetOk=0|jxPidOk=0|jxNotifyOk=0|jxSumOk=0|jxRelocOk=0|jxMallocOk=0|jxStrlenOk=0|jxMem=0x0|phase=cleanup|err=3
+[LOG] beacon VERDICT 102
+
+## probe749 — real payload_args + kernel R/W payload_init returns 0
+
+[LOG] beacon BOOT rev=packed-winnerview-self-read1+winscan+linemodel2|arm=trigger|pairs=1700|faceSpray=2000|backend=classic-bmalloc|earlyStringIdx=1510|earlyDashIdx=1509|stageBiasCells=11|keyNonce=0x00100d62
+[LOG] beacon LOG [+] trigger armed
+[LOG] beacon P749J0 proc=0xffffb7e0cb3059e0|pucredAt=0xffffb7e0cb305a20|liveCred=0xffffb7d870b03800|oldCred=0xffffb7d8051b9a00|same=0|rd=0,0|ok=1|phase=jit_read|err=0
+[LOG] beacon P749J1 cred=0xffffb7d870b03800|c1=0x800000000000ff00|a80=0x80000000|a84=0x40004000|a88=0x00000000|a82=0x40008000|rd=0,0,0,0,0,0|ok=1|phase=kprep|err=0
+[LOG] beacon P749KP step=setup1|pipeRet=0|sockM=8236|sockV=8237|pipe=8234,8235|ok=1|err=0
+[LOG] beacon P749KP step=setup2|optM=0|optV=0|ok=1|err=0
+[LOG] beacon P749KP step=r_pfd|pfd=0xffffb7d82d611f10|err=0
+[LOG] beacon P749KP step=r_fdfiles|fdfiles=0xffffff8019cf8000|err=0
+[LOG] beacon P749KP step=r_fde_mv|fdeM=0xffffb7d805a51490|fdeV=0xffffb7d805a503f0|err=0
+[LOG] beacon P749KP step=r_file_mv|fileM=0xffffb7e0c8803660|fileV=0xffffb7e0b0f0c570|err=0
+[LOG] beacon P749KP step=r_pcb_mv|pcbM=0xffffb7d800185680|pcbV=0xffffb7d800196b20|err=0
+[LOG] beacon P749KP step=r_inp_mv|inpM=0xffffb7d831122700|inpV=0xffffb7d805021c00|err=0
+[LOG] beacon P749KP step=r_fdep_cntm|fdeP=0xffffb7d805b958f0|cntM8=0x0000000200000001|err=0
+[LOG] beacon P749KP step=r_filep_cntv|fileP=0xffffb7d871b12400|cntV8=0x0000000200000001|err=0
+[LOG] beacon P749KP step=r_tclass|oldtclass=0xffffffff00000000|cntM=0x0000000200000001|cntV=0x0000000200000001|err=0
+[LOG] beacon P749KP step=write|r=0,0,0,0|pipeFile=0xffffb7d871b12400|kdata=0xffffffff95370000|ok=1|err=0
+[LOG] beacon P749FW ret=0|ptr=0x00000008090db238|raw=0:0x20,4:0x0,8:0x3c13f4bf,12:0x3,16:0x14090001,20:0x14000039,24:0x1,28:0x0|rerr=|ok=1|err=0
+[LOG] beacon P749J2 w1=0|w2=0|hiBefore=0x80000000|hiAfter=0xe0000000|b6f=0xe0|bit61=1|bit62=1|a82=0x40008080|exec80=1|bitsOk=1|phase=jit_exec|err=0
+[LOG] beacon P749JX step=create|execFd=8238|err=0|next=alias|phase=jit_exec
+[LOG] beacon P749JX step=alias|execFd=8238|writeFd=8239|err=0|next=map|phase=jit_exec
+[LOG] beacon P749JX step=map|rx=0x200814000|rw=0x200874000|rxOk=1|rwOk=1|trunc=0|wrote=1|img=0x60000|copyRounds=8|src=xhrtext|len=397024|xfErr=|elfOk=1|eType=3|eEntry=0x46b8|ePh=4|loads=3|pFilesz=0x55a20|rela=140|sym=24|unres=0|other=0|res=nidtab|resOk=1|resCnt=24|resErr=|al=1|nm=1|sm=1|libk=0x801af8000|libc=0x808f28000|nprep=1|cprep=1|ctx=0x10003f97f0|entry=0x2008186b8|err=0|next=write|phase=jit_exec
+[LOG] beacon P749JX step=write|rounds=1|off=0xc000|ok=1|want=8|rw=0x200874000|err=0|next=write|phase=jit_exec
+[LOG] beacon P749JX step=write|rounds=2|off=0x18000|ok=1|want=8|rw=0x200874000|err=0|next=write|phase=jit_exec
+[LOG] beacon P749JX step=write|rounds=8|off=0x60000|ok=1|want=8|rw=0x200874000|err=0|next=final|phase=jit_exec
+[LOG] beacon P749JX step=final|seek=0|r=393216|want=393216|ok=1|rounds=8|rw=0x200874000|err=0|next=rbcheck|phase=jit_exec
+[LOG] beacon P749JX step=rbcheck|io=0,16,16,16,0,32|s3=0|rxWr=8|bssEnd=0x200871328|bssEndOk=1|v0=0x200828a54|e0=0x200828a54|v1=0x8000005f|e1=0x8000005f|v2=0x808f2cee0|e2=0x808f2cee0|v3=0x808f2be80|e3=0x808f2be80|imageOk=1|next=stub|phase=jit_exec|err=0
+[LOG] beacon P749JX step=stub|eax=0x41414141|ret=0x41414141|stubOk=1|rxWr=8|imageOk=1|kpM=8236|kpV=8237|kpP=8234,8235|kpipe=0xffffb7d871b12400|kdata=0xffffffff95370000|next=call|phase=jit_exec|err=0
+[LOG] beacon P749JX step=entry|eax=0x0|ret=0x0|outRaw=0x0|out=0|entryOk=1|imageOk=1|CODEEXEC=1|phase=verify|err=22
+[LOG] beacon P749K alias=0xffffb7e096114064|postSf=0x0100000000000017|postT=0x0000000422008202|postQa=0x0000000000010300|postUt=0x0000000100000000|newSf=0x0100000000000017|newT=0x0000000422008202|newQa=0x0000000000010300|newUt=0x0000000100000000|readMatch=1|wrRet=0,0,0,0|restore=0,16384,0,16384,28,28,0,0|restoreOk=1|uidR=0|euidR=0|gidR=0|egidR=0|rootFinal=1|verifyOk=1|err=22
+[LOG] beacon P749$ leak=c2:p6:0xffffff8019ef4000:z2046|slide=0x14480000|ready=1|hit=5120|rootOk=1|pid=110|dmap=0xffffb7d800000000|alias=0xffffb7e096114064|pageOk=1|aliasOk=1|verifyOk=1|rootFinal=1|cleanup=8234|rangeEnd=8233|testOk=1|copyOk=1|gpuDirect=1|liveCred=0xffffb7d870b03800|jitBits=1|jxOk=1|elfOk=1|elfSrc=xhrtext|elfErr=|elfLoads=3|elfRela=140|elfSym=24|elfUnres=0|chunksOk=8|imageOk=1|rxWr=8|bssEndOk=1|stubOk=1|dlOk=0|dlOut=0x0|entryOut=0|entryOk=1|kpM=8236|kpV=8237|kpP=8234,8235|kpipe=0xffffb7d871b12400|kdata=0xffffffff95370000|jxOff=0x60000|res=nidtab|resOk=1|resCnt=24|jxRet=0x0|jxRetOk=0|jxPidOk=0|jxNotifyOk=0|jxSumOk=0|jxRelocOk=0|jxMallocOk=0|jxStrlenOk=0|jxMem=0x0|phase=cleanup|err=0
+[LOG] beacon VERDICT 110
+

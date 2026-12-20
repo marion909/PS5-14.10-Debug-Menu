@@ -1,0 +1,5 @@
+SIZE 8813968
+SENT 8813968 t= 0.69
+RECV t= 1.04 len= 58 b'[7063.785] [AniketosHEN] info: AniketosHEN version=0.04w;\n'
+EOF t= 1.99
+DONE total= 58

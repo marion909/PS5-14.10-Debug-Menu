@@ -1,0 +1,8 @@
+SIZE 16087864
+SENT 16087864 t=1.60
+RECV [SceLncUtil] W:\Build\J03997734\vsh\common_lib\lnc_util\src\lnc_util_ipc_client.cpp(382) getAppStatus: LNC_ISOK::0x80940004
+RECV [1470.003] [AniketosHEN utils] info: util daemon entered
+RECV [1470.007] [AniketosHEN utils] info: =========== starting AniketosHEN Utilities... ===========
+RECV [1470.011] [AniketosHEN utils] error: config.ini missing; using defaults (path primary=/data/AniketosHEN/config.ini)
+RECV [1470.017] [AniketosHEN utils] info: Initializing cheat engine...
+RECV [1470.233] [AniketosHEN utils] info: [remote] ShellUI attached

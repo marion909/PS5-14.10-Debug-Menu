@@ -1,0 +1,32 @@
+SIZE 23759560
+SENT 23759560 t=2.23
+RECV [SceLncUtil] W:\Build\J03997734\vsh\common_lib\lnc_util\src\lnc_util_ipc_client.cpp(382) getAppStatus: LNC_ISOK::0x80940004
+RECV [1451.210] [AniketosHEN] error: [Daemon] Config file not found. Creating default schema...
+RECV [1451.215] [AniketosHEN] info: [Daemon] Using default settings (no config file)
+RECV [1451.219] [AniketosHEN] info: [JB] app jailbreak listener enabled
+RECV [1451.223] [AniketosHEN] info: =========== starting AniketosHEN (0x1410) ... ===========
+RECV [1451.228] [AniketosHEN] info: [sprx-manager] startup catalog=1 entries=0 loaded=0 failed=0 skipped=0
+RECV [1451.234] [AniketosHEN] info: [JB] runtime started (PID + sandbox vnode monitoring)
+RECV [1451.238] [AniketosHEN] info: [JB] runtime active: PID/vnode monitoring, jailbreak=on
+RECV [1451.244] [AniketosHEN] info: control_tcp: listening on 0.0.0.0:9048 (PC shutdown)
+RECV [1451.244] [AniketosHEN] info: [plugin-ipc] listening on /system_tmp/onionhen/ipc/plugin_service
+RECV [1451.244] [AniketosHEN] info: [plugin-bridge] listening on /system_tmp/onionhen/ipc/shellui_plugin_bridge
+RECV [1451.244] [AniketosHEN] info: runtime supervisor started (:9021 recovery -> :9020 -> util)
+RECV [1451.244] [AniketosHEN] info: fan maintenance started (rewrite every 2 s)
+RECV [1451.244] [AniketosHEN] info: fps sampler started (skip-hook, 33333 us)
+RECV [1451.244] [AniketosHEN] info: vsync fps sampler started (scanout, 33333 us)
+RECV [1451.244] [AniketosHEN] info: system language poll started (every 5 s)
+RECV [1451.244] [AniketosHEN] info: rest: power state -> WORKING
+RECV [1451.244] [AniketosHEN] info: [plugins] startup: discovered=0 running=0 started=0 failed=0
+RECV [1451.245] [AniketosHEN] info: [lifecycle] SceSysCore listener active pid=52
+RECV [1451.304] [AniketosHEN] info: [plugins] watching /data/AniketosHEN/plugins
+RECV [1452.264] [AniketosHEN] info: runtime supervisor: launching embedded private elfldr via :9021
+RECV [1452.768] [AniketosHEN] info: runtime supervisor: private elfldr ready pid=146
+RECV [1456.281] [AniketosHEN] error: Failed to connect to /system_tmp/onionhen/ipc/util_service: No such file or directory
+RECV [1456.282] [AniketosHEN] error: Failed to open connection to daemon
+RECV [1456.286] [AniketosHEN] error: Failed to push system language 1
+RECV [1457.296] [AniketosHEN] info: Activating toolbox...
+RECV [1457.307] [AniketosHEN] info: Injecting toolbox into SceShellUI pid=59
+RECV [1457.777] [AniketosHEN] info: [plugin-bridge] ShellUI connected
+RECV [1458.442] [AniketosHEN] info: Toolbox online for SceShellUI pid=59 (ready protocol)
+RECV [1458.449] [AniketosHEN] info: StartUp thread created!! - welcome to AniketosHEN
