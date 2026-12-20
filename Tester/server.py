@@ -41,6 +41,10 @@ DEFAULT_BOOTSTRAPPER = ROOT / "artifacts" / "aniketoshen-1400" / "bootstrapper.e
 DEFAULT_CERT = ROOT / "certs" / "localhost.pem"
 LOG_DIR = TESTER_DIR / "logs"
 BOOTSTRAP_PATH = "/hen/bootstrapper.elf"
+HEN_FILES = {
+    "/hen/daemon_1400.elf": ROOT / "artifacts" / "aniketoshen-1400" / "daemon_1400.elf",
+    "/hen/util_1400.elf": ROOT / "artifacts" / "aniketoshen-1400" / "util_1400.elf",
+}
 MANUALS_NAME = "manuals.playstation.net"
 
 
@@ -180,7 +184,7 @@ class TesterState:
 
         elif tag in ("P1410$", "P756$"):
             pid = f.get("pid", "?")
-            ok = f.get("verifyOk") == "1" and f.get("rootFinal") == "1"
+            ok = f.get("rootFinal") == "1" and (f.get("verifyOk") == "1" or f.get("entryOk") == "1")
             if ok:
                 result = "success"
                 self.stats["successes"] += 1
@@ -300,8 +304,9 @@ class HttpsHandler(http.server.SimpleHTTPRequestHandler):
             state._ip_state(ip)["page_loads"] += 1
         state.event("page_load", ip, ua=self.headers.get("User-Agent", "")[:80])
         html = (ROOT / "document" / "en" / "ps5" / "index.html").read_text(encoding="utf-8")
-        cfg = ('<script>window.HEN_AUTOLOAD_URL = %s;</script>\n' %
-               json.dumps(self.server.autoload_url))
+        cfg = ('<script>window.HEN_AUTOLOAD_URL = %s; window.HEN_UTIL_URL = %s;</script>\n' %
+               (json.dumps(self.server.autoload_url),
+                json.dumps(getattr(self.server, 'util_url', ''))))
         html = html.replace("</head>", cfg + "</head>", 1)
         body = html.encode("utf-8")
         self.send_response(200)
@@ -310,9 +315,75 @@ class HttpsHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _serve_hen_health(self):
+        snap = self.server.state.stats_snapshot()
+        body = json.dumps({"ok": True, "sha256": self.server.state.bootstrapper_sha,
+                           **{k: snap[k] for k in (
+                               "attempts", "successes", "tail_misses",
+                               "candidate_misses", "bootstrapper_pulls",
+                               "hen_confirmed", "unique_ips")}}).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _serve_hen(self, path, head_only=False):
+        p = path.rstrip("/")
+        target = None
+        if p == BOOTSTRAP_PATH.rstrip("/"):
+            target = self.server.state.bootstrapper
+        elif p in HEN_FILES:
+            target = HEN_FILES[p]
+        if target is None or not target.is_file():
+            self.send_error(404)
+            return
+        size = target.stat().st_size
+        if not head_only:
+            ip = self.client_address[0]
+            if p == BOOTSTRAP_PATH.rstrip("/"):
+                self.server.state.on_bootstrapper_http(ip, size, self.headers.get("Range"))
+            else:
+                try:
+                    self.server.state.event("hen_file", ip, name=target.name, bytes=size)
+                except Exception:
+                    pass
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(size))
+        self.end_headers()
+        if head_only:
+            return
+        try:
+            with target.open("rb") as fp:
+                while True:
+                    chunk = fp.read(128 * 1024)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def do_HEAD(self):
+        parsed = urlsplit(self.path)
+        path = re.sub(r"^/document/\w{2}/ps5", "/document/en/ps5", parsed.path)
+        if path == "/hen/health":
+            self._serve_hen_health()
+            return
+        if path.startswith("/hen/"):
+            self._serve_hen(path, head_only=True)
+            return
+        self.send_error(404)
+
     def do_GET(self):
         parsed = urlsplit(self.path)
         path = re.sub(r"^/document/\w{2}/ps5", "/document/en/ps5", parsed.path)
+        if path == "/hen/health":
+            self._serve_hen_health()
+            return
+        if path.startswith("/hen/"):
+            self._serve_hen(path, head_only=(self.command == "HEAD"))
+            return
         if path == "/tester/stats":
             body = json.dumps(self.server.state.stats_snapshot(),
                               indent=2).encode("utf-8")
@@ -322,9 +393,22 @@ class HttpsHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        if path in ("/document/en/ps5/", "/document/en/ps5/index.html"):
+        if path in ("/", "/document/en/ps5", "/document/en/ps5/", "/document/en/ps5/index.html"):
             if parsed.query == "frame=1":
                 self.path = "/document/en/ps5/frame_probe.html"
+            elif getattr(self.server, "tls_redirect_http", False):
+                host = (self.headers.get("Host") or "").split(":")[0] or self.server.public_ip
+                port = getattr(self.server, "http_port", 80)
+                suffix = "" if port == 80 else (":%d" % port)
+                loc = "http://%s%s/document/en/ps5/index.html" % (host, suffix)
+                body = ("<meta http-equiv=\"refresh\" content=\"0;url=%s\">" % loc).encode("utf-8")
+                self.send_response(302)
+                self.send_header("Location", loc)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             else:
                 self._serve_index()
                 return
@@ -423,6 +507,29 @@ class TesterHTTPServer(http.server.ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
     request_queue_size = 256
+    ssl_context = None
+
+    def finish_request(self, request, client_address):
+        conn = None
+        try:
+            try:
+                request.settimeout(10.0)
+            except Exception:
+                pass
+            conn = self.ssl_context.wrap_socket(request, server_side=True)
+        except Exception:
+            try:
+                request.close()
+            except Exception:
+                pass
+            return
+        try:
+            super().finish_request(conn, client_address)
+        finally:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 
 class TesterHTTPBootServer(http.server.ThreadingHTTPServer):
@@ -578,6 +685,8 @@ def main():
     ap.add_argument("--autoload-url", default="",
                     help="override URL injected as HEN_AUTOLOAD_URL")
     ap.add_argument("--bootstrapper", default=str(DEFAULT_BOOTSTRAPPER))
+    ap.add_argument("--hen-mode", choices=("direct", "bootstrapper"), default="direct",
+                    help="direct: page pulls daemon_1400.elf then util_1400.elf; bootstrapper: legacy single URL")
     ap.add_argument("--cert", default=str(DEFAULT_CERT))
     ap.add_argument("--upstream-dns", default="1.1.1.1",
                     help="forward non-PlayStation DNS queries here (empty disables)")
@@ -610,7 +719,13 @@ def main():
         return 1
     sha = hashlib.sha256(boot.read_bytes()).hexdigest()
 
-    autoload = args.autoload_url or public_url(ip, args.http_port)
+    http_base = "http://%s%s" % (ip, "" if args.http_port == 80 else ":%d" % args.http_port)
+    if args.hen_mode == "direct":
+        autoload = args.autoload_url or (http_base + "/hen/daemon_1400.elf")
+        util_url = http_base + "/hen/util_1400.elf"
+    else:
+        autoload = args.autoload_url or public_url(ip, args.http_port)
+        util_url = ""
     state = TesterState(boot, sha, verbose=args.verbose)
 
     cert = ensure_cert(args.cert)
@@ -629,8 +744,8 @@ def main():
     boot_server = None
     if not args.no_http:
         try:
-            boot_server = TesterHTTPBootServer((args.bind, args.http_port),
-                                               BootstrapperHandler)
+            http_handler = functools.partial(HttpsHandler, directory=str(ROOT))
+            boot_server = TesterHTTPBootServer((args.bind, args.http_port), http_handler)
         except OSError as e:
             print("ERROR: HTTP bind %s:%d failed: %s" %
                   (args.bind, args.http_port, e), file=sys.stderr)
@@ -651,13 +766,24 @@ def main():
         return 1
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(certfile=str(cert))
-    https_server.socket = context.wrap_socket(https_server.socket, server_side=True)
+    https_server.ssl_context = context
     https_server.autoload_url = autoload
+    https_server.util_url = util_url
     https_server.verbose = args.verbose
     https_server.state = state
+    https_server.public_ip = ip
+    https_server.http_port = args.http_port
+    https_server.is_http = False
+    https_server.tls_redirect_http = bool(boot_server)
     if boot_server:
+        boot_server.autoload_url = autoload
+        boot_server.util_url = util_url
         boot_server.state = state
         boot_server.verbose = args.verbose
+        boot_server.public_ip = ip
+        boot_server.http_port = args.http_port
+        boot_server.is_http = True
+        boot_server.tls_redirect_http = False
         threading.Thread(target=boot_server.serve_forever,
                          name="hen-http", daemon=True).start()
     threading.Thread(target=https_server.serve_forever,
@@ -673,7 +799,9 @@ def main():
     print("HTTPS          : https://%s:%d/" % (ip, args.https_port))
     print("Bootstrapper   : http://%s:%d%s" % (ip, args.http_port, BOOTSTRAP_PATH))
     print("Bootstrapper   : %d bytes  sha256 %s" % (boot.stat().st_size, sha[:16]))
+    print("HEN mode       : %s" % args.hen_mode)
     print("Page autoload  : %s" % autoload)
+    print("HEN util URL   : %s" % (util_url or "-"))
     print("")
     print("TESTER STEPS:")
     print("  1. Settings > Network > Settings > Set Up Internet Connection")
