@@ -147,6 +147,17 @@ class TesterState:
                 }
             self.event("attempt_start", ip, pid=pid)
 
+        elif tag in ("P1410B", "P756B"):
+            pid = self._current_pid(ip)
+            self.event("attempt_fds", ip, pid=pid,
+                       firstDup=f.get("firstDup"), ctl=f.get("ctl"), pat=f.get("pat"))
+
+        elif tag in ("P1410D2", "P756D2"):
+            pid = self._current_pid(ip)
+            self.event("attempt_dup", ip, pid=pid,
+                       preEndFd=f.get("preEndFd"), fdShift=f.get("fdShift"),
+                       d9a=f.get("d9a"), d9b=f.get("d9b"))
+
         elif tag in ("P1410E", "P756E"):
             c1 = f.get("c1tails", "")
             c2 = f.get("c2tails", "")
@@ -158,6 +169,9 @@ class TesterState:
                        tail_hit=1 if has_tail else 0,
                        c1_len=len(c1), c2_len=len(c2),
                        tails_len=len(tails),
+                       tails_count=(tails.count(";") + 1) if tails else 0,
+                       tcount=f.get("tcount"),
+                       range=f.get("range"),
                        note=note[:100])
 
         elif tag in ("P1410F", "P756F"):
@@ -165,7 +179,8 @@ class TesterState:
             self.event("attempt_candidate", ip, pid=pid,
                        ready=f.get("ready"), hit=f.get("hit"),
                        p24=f.get("p24"), tbB=f.get("tbB"),
-                       tail=f.get("tail"))
+                       tail=f.get("tail"),
+                       slot=f.get("slot"), ncand=f.get("ncand"))
 
         elif tag in ("P1410G",):
             pid = self._current_pid(ip)
