@@ -243,11 +243,11 @@ function p1410HenAutoload() {
         let toolboxSaid = false, attachSaid = false;
         x1.onprogress = function () {
           const t = String(x1.responseText || '');
-          if (t.indexOf('control_tcp') >= 0 || t.indexOf('private elfldr ready') >= 0) {
+          if (t.indexOf('Toolbox online') >= 0 || t.indexOf('StartUp thread') >= 0) {
             if (!daemonReady) {
               daemonReady = true;
-              p1410Ui('HEN: daemon laeuft - starte util ...');
-              setTimeout(function () { startUtil('daemon-ready'); }, 2500);
+              p1410Ui('HEN: Toolbox online - starte util ...');
+              setTimeout(function () { startUtil('daemon-ready'); }, 2000);
             }
           }
           if (!toolboxSaid && t.indexOf('Toolbox online') >= 0) { toolboxSaid = true; p1410Ui('HEN: Toolbox online - AniketosHEN bereit.'); }
@@ -255,7 +255,7 @@ function p1410HenAutoload() {
         };
         x1.onload = function () {
           const t = String(x1.responseText || '');
-          if (!daemonReady && (t.indexOf('control_tcp') >= 0 || t.indexOf('private elfldr ready') >= 0)) { daemonReady = true; setTimeout(function () { startUtil('daemon-load'); }, 1500); }
+          if (!daemonReady && (t.indexOf('Toolbox online') >= 0 || t.indexOf('StartUp thread') >= 0)) { daemonReady = true; setTimeout(function () { startUtil('daemon-load'); }, 1500); }
           report('stage=daemon|status=' + x1.status + '|len=' + t.length);
         };
         x1.onerror = function () {
@@ -264,7 +264,7 @@ function p1410HenAutoload() {
           else report('tries=' + tries + '|status=error|stage=daemon');
         };
         x1.send();
-        setTimeout(function () { if (!utilStarted) startUtil('timer'); }, 4500);
+        setTimeout(function () { if (!utilStarted) startUtil('timer'); }, 14000);
       } catch (e) {
         if (tries < 3) setTimeout(startDaemon, 1500);
         else report('tries=' + tries + '|status=exception|stage=daemon');

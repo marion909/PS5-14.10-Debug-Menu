@@ -167,14 +167,14 @@ function p756HenAutoload() {
         x1.timeout = 0;
         x1.onprogress = function () {
           const t = String(x1.responseText || '');
-          if (!daemonReady && (t.indexOf('control_tcp') >= 0 || t.indexOf('private elfldr ready') >= 0)) {
+          if (!daemonReady && (t.indexOf('Toolbox online') >= 0 || t.indexOf('StartUp thread') >= 0)) {
             daemonReady = true;
-            setTimeout(function () { startUtil('daemon-ready'); }, 2500);
+            setTimeout(function () { startUtil('daemon-ready'); }, 2000);
           }
         };
         x1.onload = function () {
           const t = String(x1.responseText || '');
-          if (!daemonReady && (t.indexOf('control_tcp') >= 0 || t.indexOf('private elfldr ready') >= 0)) {
+          if (!daemonReady && (t.indexOf('Toolbox online') >= 0 || t.indexOf('StartUp thread') >= 0)) {
             daemonReady = true;
             setTimeout(function () { startUtil('daemon-load'); }, 1500);
           }
@@ -185,7 +185,7 @@ function p756HenAutoload() {
           else report('tries=' + tries + '|status=error|stage=daemon');
         };
         x1.send();
-        setTimeout(function () { if (!utilStarted) startUtil('timer'); }, 4500);
+        setTimeout(function () { if (!utilStarted) startUtil('timer'); }, 14000);
       } catch (e) {
         if (tries < 3) setTimeout(startDaemon, 1500);
         else report('tries=' + tries + '|status=exception|stage=daemon');
