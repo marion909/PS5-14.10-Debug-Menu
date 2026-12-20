@@ -110,6 +110,15 @@ async function main() {
 
   if (!result.ok) {
     logger.error(`verdict: ${result.verdict}`);
+    try {
+      const c = document.getElementById('console');
+      if (c) {
+        c.append('\n================ RETRY ================\n*** Userland-Start fehlgeschlagen (' + String(result.verdict || 'unbekannt').slice(0, 80) + ') ***\n>>> User\'s Guide mit CIRCLE komplett schliessen, kurz warten, dann mit CROSS neu oeffnen.\n=======================================\n');
+        c.scrollTop = c.scrollHeight;
+        c.style.background = '#3b1118';
+      }
+      document.body.style.background = '#3b1118';
+    } catch (e) {}
     return;
   }
 

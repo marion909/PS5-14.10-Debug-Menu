@@ -196,6 +196,13 @@ function p1410OkBg() {
   try { document.body.style.background = '#0c2419'; const c = document.getElementById('console'); if (c) c.style.background = '#0c2419'; } catch (e) {}
 }
 
+
+function p1410EarlyFail(reason) {
+  const q = p1410;
+  const h64 = (x) => '0x' + (x === undefined || x === null ? '0' : BigInt.asUintN(64, x).toString(16)).padStart(16, '0');
+  const leak = String(q.leak || 'none');
+  p1410Sync('P1410$', `leak=${leak}|slide=0x${(q.slide || 0n).toString(16)}|ready=0|hit=-1|rootOk=0|pid=${q.pid !== undefined ? q.pid : 0}|dmap=${h64(q.dmapBase)}|alias=${h64(q.dmapAlias)}|pageOk=0|aliasOk=0|verifyOk=0|rootFinal=0|cleanup=${q.cleanupCur || 0}|rangeEnd=${q.cleanupEnd !== undefined ? q.cleanupEnd : -1}|testOk=0|copyOk=0|gpuDirect=0|jitBits=0|jxOk=0|jxEax=0x0|elfOk=0|elfLoads=0|elfRela=0|elfSym=0|elfUnres=0|chunksOk=0|imageOk=0|stubOk=0|entryOut=-999|entryOk=0|kpM=-1|kpV=-1|kpP=-1,-1|kpipe=0x0|kdata=0x0|phase=fail|err=-1|reason=${reason}`);
+}
 // Optional Tester-mode handoff (same as probe757): the Tester server injects
 // HEN_AUTOLOAD_URL into index.html. After a successful probe, ask local
 // socksrv (TCP 9021) to fetch that URL over HTTP and spawn it; no inbound
@@ -1547,7 +1554,11 @@ function poc_done() {
     const tsum = q.targets.map(t => `${t.region}:${t.pg}:s=0x${t.s.toString(16)}:st=0x${t.start.toString(16)}:c=${t.cands.join(',')}`).join(';');
     p1410Sync('P1410E', `firstDup=${start}|lastDup=${end}|range=${start}..${end}:${cnt}:${q.closeEnabled ? 1 : 0}|c1cap8k=${c1.cap8k.join(',')}|c1cap16k=${c1.cap16k.join(',')}|c2cap8k=${c2.cap8k.join(',')}|c2cap16k=${c2.cap16k.join(',')}|tails=${q.leakCand.join(';')}|tcount=${q.targets.length}|c1info=${c1.capInfo.join(';')}|c2info=${c2.capInfo.join(';')}|c1near=${c1.nearTails.join(';')}|c2near=${c2.nearTails.join(';')}|c1z=${c1.zeroPages}|c2z=${c2.zeroPages}|c1ptrs=${c1.ptrs.join(',')}|c2ptrs=${c2.ptrs.join(',')}|c1deep=${c1.deep.join(';')}|c2deep=${c2.deep.join(';')}|c1pages=${c1.pages}|c2pages=${c2.pages}|targets=${tsum}|note=${note}|err=${err}`);
     if (q.leakCand.length > 0) p1410Banner('3/7', 'Tail-Reclaim TREFFER: ' + q.leakCand[0] + ' | targets=' + q.targets.length);
-    else p1410Retry('Tail-Reclaim MISS - kein Tail gefunden.');
+    else {
+      p1410Retry('Tail-Reclaim MISS - kein Tail gefunden.');
+      try { p1410EarlyFail('tail_miss'); } catch (e) {}
+      return true;
+    }
     return false;
   }
   if (R === 16) return false;

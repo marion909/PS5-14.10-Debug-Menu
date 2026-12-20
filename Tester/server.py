@@ -123,10 +123,13 @@ class TesterState:
             print(line, flush=True)
 
     def _current_pid(self, ip):
-        for info in reversed(list(self.attempts.values())):
-            if info.get("ip") == ip and info.get("open"):
-                return info.get("pid")
-        return None
+        best = None
+        best_t = -1.0
+        for (aip, pid), info in self.attempts.items():
+            if aip == ip and info.get("open") and info.get("started", 0) > best_t:
+                best_t = info.get("started", 0)
+                best = pid
+        return best
 
     def on_beacon(self, tag, data, ip):
         f = fields(data)
@@ -139,6 +142,9 @@ class TesterState:
         elif tag in ("P1410A", "P756A"):
             pid = f.get("pid", "?")
             with self.lock:
+                for info in self.attempts.values():
+                    if info.get("ip") == ip and info.get("open"):
+                        info["open"] = False
                 self.stats["attempts"] += 1
                 ipst["attempts"] += 1
                 self.attempts[(ip, pid)] = {
