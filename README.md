@@ -50,8 +50,8 @@ delivery after you leave the guide.
 ## Quick start (local host)
 
 ```sh
-git clone https://github.com/marion909/PS5-14.10-Debug-Menu.git
-cd PS5-14.10-Debug-Menu
+git clone https://github.com/marion909/PS5-HEN-Launcher.git
+cd PS5-HEN-Launcher
 sudo python3 host.py --ps5 <PS5_IP>
 ```
 
