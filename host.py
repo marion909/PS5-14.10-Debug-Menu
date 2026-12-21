@@ -161,8 +161,14 @@ def hen_push_aniketos(ip):
     if not os.path.isfile(daemon_path) or not os.path.isfile(util_path):
         hen_set("failed", "AniketosHEN-Dateien fehlen im artifacts-Ordner.", "aniketos")
         return
+    if any(port_open(ip, p, 0.25) for p in (2323, 8080, 2121, 3232)):
+        hen_set("failed", "nexHEN läuft noch auf der PS5. Bitte PS5 neu starten und danach AniketosHEN laden (nicht über ein laufendes nexHEN laden).", "aniketos")
+        return
     if port_open(ip, 9048, 0.4):
-        hen_set("live", "AniketosHEN läuft bereits (Port 9048 offen).", "aniketos")
+        if port_open(ip, 5055, 0.4):
+            hen_set("live", "AniketosHEN läuft bereits (Ports 9048 + 5055 offen).", "aniketos")
+        else:
+            hen_set("failed", "AniketosHEN-Daemon läuft bereits, aber util ist nicht aktiv. Bitte PS5 neu starten und HEN frisch laden.", "aniketos")
         return
     hen_set("waiting", "Warte auf socksrv auf Port 9021 ...", "aniketos")
     deadline = time.time() + 30
@@ -184,8 +190,10 @@ def hen_push_aniketos(ip):
         return
     try:
         got = hen_wait_event(toolbox, 90, daemon)
-        if not got and not port_open(ip, 9048, 1.0):
-            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online. Erneut versuchen?", "aniketos")
+        if not got:
+            # Never send util unless the daemon actually reported Toolbox online.
+            # Sending it after a failed ShellUI injection can crash the console.
+            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online (ShellUI-Injection fehlgeschlagen). Bitte PS5 neu starten und erneut versuchen.", "aniketos")
             return
         hen_set("booting", "Toolbox online — starte util ...", "aniketos")
         time.sleep(2.0)
@@ -213,6 +221,9 @@ def hen_push_nexhen(ip):
     elf = HEN_PROVIDERS["nexhen"]["elf"]
     if not os.path.isfile(elf):
         hen_set("failed", "nexHEN-PS5.elf fehlt im artifacts-Ordner.", "nexhen")
+        return
+    if port_open(ip, 9048, 0.4) or port_open(ip, 5055, 0.4):
+        hen_set("failed", "AniketosHEN läuft noch auf der PS5. Bitte PS5 neu starten, bevor du nexHEN lädst.", "nexhen")
         return
     if any(port_open(ip, p, 0.25) for p in (2323, 8080, 2121, 3232)):
         hen_set("live", "nexHEN läuft bereits.", "nexhen")
