@@ -279,7 +279,7 @@ function henUiInitStart() {
 
   const hint = document.createElement('div');
   hint.className = 'hen-hint';
-  hint.textContent = 'Bei einem Fehlversuch: User\'s Guide mit CIRCLE schließen und mit CROSS neu öffnen. Nach PS5-Neustart ca. 2 Minuten warten.';
+  hint.textContent = 'Bei einem Fehlversuch: User\'s Guide mit CIRCLE schließen und mit CROSS neu öffnen. Nach PS5-Neustart ca. 3 Minuten warten.';
   root.appendChild(hint);
 
   try { startBtn.focus(); } catch (ignore_focus) {}
@@ -386,7 +386,7 @@ function henUiBuild(info) {
 
   const warn = document.createElement('div');
   warn.className = 'hen-warn';
-  warn.textContent = 'Wichtig: Nach dem Klick auf AniketosHEN sofort mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen und dort bleiben — erst auf dem Home-Screen injiziert AniketosHEN die Toolbox.';
+  warn.textContent = 'Empfohlen: Nach dem Klick auf AniketosHEN mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen — dort erscheint die Toolbox. Wichtig: Nach einem PS5-Neustart ca. 3 Minuten warten, bevor du HEN lädst.';
   root.appendChild(warn);
 
   const hint = document.createElement('div');

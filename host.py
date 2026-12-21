@@ -50,7 +50,7 @@ PS5_OVERRIDE = os.environ.get("PS5_IP", "")
 # AniketosHEN's toolbox injection is safe; injecting earlier can crash the
 # console. Track PS5 offline->online transitions with a lightweight ping
 # monitor and block HEN pushes during that settle window.
-MIN_HEN_UPTIME = 110.0
+MIN_HEN_UPTIME = 200.0
 BOOT_LOCK = threading.Lock()
 BOOT_STATE = {
     "known": False,       # true once we observed an offline -> online transition
@@ -259,14 +259,14 @@ def hen_push_aniketos(ip):
         # The daemon injects into SceShellUI only while the Home screen is
         # active. Leaving User's Guide open here makes the injection fail and
         # can crash ShellUI, so tell the user to back out immediately.
-        hen_set("booting", "AniketosHEN startet — bitte JETZT mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen und dort bleiben, bis die Toolbox erscheint.", "aniketos")
+        hen_set("booting", "AniketosHEN startet — Toolbox wird injiziert. Du kannst mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen und dort bleiben, bis die Toolbox erscheint.", "aniketos")
         got = hen_wait_event(toolbox, 120, daemon)
         if not got:
             # Never send util unless the daemon actually reported Toolbox online.
             # Sending it after a failed ShellUI injection can crash the console.
-            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online. Bitte auf dem Home-Screen bleiben (User's Guide geschlossen); falls es weiterhin scheitert, PS5 neu starten.", "aniketos")
+            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online (ShellUI-Injection fehlgeschlagen). Bitte PS5 neu starten, ca. 3 Minuten warten, dann erneut versuchen.", "aniketos")
             return
-        hen_set("booting", "Toolbox online — starte util ... (auf dem Home-Screen bleiben)", "aniketos")
+        hen_set("booting", "Toolbox online — starte util ...", "aniketos")
         time.sleep(2.0)
         attached = threading.Event()
         util = HenStreamer(ip, util_path, "util", {
@@ -343,7 +343,7 @@ def start_hen_load(provider, ip, force=False):
     remaining = hen_boot_block_seconds()
     if remaining > 0:
         wait_s = int(remaining) + 1
-        hen_set("failed", "PS5 ist gerade erst gebootet. Bitte noch %d s warten (SceShellUI braucht ca. 2 Minuten), dann AniketosHEN erneut laden — sonst droht ein Crash." % wait_s, provider)
+        hen_set("failed", "PS5 ist gerade erst gebootet. Bitte noch %d s warten (SceShellUI braucht ca. 3 Minuten), dann AniketosHEN erneut laden — sonst droht ein Crash." % wait_s, provider)
         return
     with HEN_LOCK:
         if HEN_RUNNING:
