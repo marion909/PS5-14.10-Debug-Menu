@@ -2431,7 +2431,6 @@ function poc_done() {
         if (q.exploitReady && q.dbgRootFinal && q.jxOk) { p756Banner('7/7', "ERFOLG - Exploit abgeschlossen. HEN auswaehlen ... (User's Guide offen lassen)"); p756OkBg(); } else p756Retry('Exploit fehlgeschlagen.');
         if (q.exploitReady && q.verifyOk && q.dbgRootFinal && q.jxOk) {
           globalThis.PS5_PROBE_SUCCESS = true;
-          try { if (typeof globalThis.henUiShow === 'function') globalThis.henUiShow({ pid: q.pid, firmware: '14.00' }); } catch (e) {}
         }
         return true;
       }

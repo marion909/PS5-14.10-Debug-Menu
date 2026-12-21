@@ -279,7 +279,7 @@ function henUiInitStart() {
 
   const hint = document.createElement('div');
   hint.className = 'hen-hint';
-  hint.textContent = 'Bei einem Fehlversuch: User\'s Guide mit CIRCLE schließen und mit CROSS neu öffnen. Nach PS5-Neustart ca. 3 Minuten warten.';
+  hint.textContent = 'Bei einem Fehlversuch: User\'s Guide mit CIRCLE schließen und mit CROSS neu öffnen.';
   root.appendChild(hint);
 
   try { startBtn.focus(); } catch (ignore_focus) {}
@@ -299,6 +299,9 @@ function henStartJailbreak() {
     .then(function (result) {
       HEN_UI.running = false;
       if (globalThis.PS5_PROBE_SUCCESS === true) {
+        // Build the HEN chooser only now, after the exploit stage teardown and
+        // verdict have fully completed.
+        try { henUiShow({ pid: result && result.verdict !== undefined ? result.verdict : undefined, firmware: FW_VERSION }); } catch (ignore_ui) {}
         return;
       }
       if (HEN_UI.progress) HEN_UI.progress.className = '';
@@ -386,7 +389,7 @@ function henUiBuild(info) {
 
   const warn = document.createElement('div');
   warn.className = 'hen-warn';
-  warn.textContent = 'Empfohlen: Nach dem Klick auf AniketosHEN mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen — dort erscheint die Toolbox. Wichtig: Nach einem PS5-Neustart ca. 3 Minuten warten, bevor du HEN lädst.';
+  warn.textContent = 'Empfohlen: Nach dem Klick auf AniketosHEN mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen — dort erscheint die Toolbox. Nach einem PS5-Neustart bitte warten, bis der Home-Screen vollständig geladen ist.';
   root.appendChild(warn);
 
   const hint = document.createElement('div');

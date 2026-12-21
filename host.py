@@ -50,7 +50,7 @@ PS5_OVERRIDE = os.environ.get("PS5_IP", "")
 # AniketosHEN's toolbox injection is safe; injecting earlier can crash the
 # console. Track PS5 offline->online transitions with a lightweight ping
 # monitor and block HEN pushes during that settle window.
-MIN_HEN_UPTIME = 200.0
+MIN_HEN_UPTIME = 0.0
 BOOT_LOCK = threading.Lock()
 BOOT_STATE = {
     "known": False,       # true once we observed an offline -> online transition

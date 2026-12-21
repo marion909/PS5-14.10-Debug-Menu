@@ -289,13 +289,12 @@ On the console:
    PS → Home** and staying there while `host.py` pushes daemon + util in the
    background (watch the `[HEN]` lines in the host terminal). The Toolbox /
    overlay appears on the Home screen once the status reaches `live`.
-5. **After a PS5 reboot, wait about 3 minutes** until the Home screen and
-   SceShellUI have fully settled before opening User's Guide and loading
-   AniketosHEN. Loading it too early can crash SceShellUI. The logs show
-   failed injections at 61-125 s console uptime and successful loads at
-   169 s+. `host.py` detects a reboot (and also applies a conservative 200 s
-   settle window after its own start) and temporarily blocks the HEN push with
-   a countdown message.
+5. **After a PS5 reboot or crash**, wait until the Home screen is fully loaded
+   before opening User's Guide. The HEN chooser is now built only after the
+   exploit stage has fully torn down (fixing a regression where DOM work during
+   the final exploit round could break the later SceShellUI toolbox injection).
+   `host.py` still guards against conflicting HEN states and never sends util
+   unless the daemon reports `Toolbox online`.
 6. Never load AniketosHEN on top of another running HEN (e.g. nexHEN). If
    another HEN was loaded, reboot the PS5 first; `host.py` refuses conflicting
    loads when it sees the other HEN's ports.
@@ -531,14 +530,14 @@ Everything goes to the console of the Python process:
 - **Jailbreak button does nothing / page never starts the exploit.** The page
   intentionally waits for the **Jailbreak** click. If the button is disabled
   after a failure, close User's Guide with Circle and reopen it with Cross.
-- **PS5 crashes when loading AniketosHEN.** The main cause is loading it too
-  early after a cold boot: SceShellUI is not ready yet (failed logs at
-  61-125 s uptime, working loads at 169 s+). Reboot the PS5, wait about
-  3 minutes at the Home screen, then run Jailbreak and click AniketosHEN laden
-  (backing out to Home is recommended while the host pushes). Also never load
-  AniketosHEN on top of another HEN such as nexHEN. `host.py` blocks pushes
-  during a detected 200 s post-boot settle window, refuses conflicting HEN
-  states, and never sends util unless the daemon reports `Toolbox online`.
+- **PS5 crashes when loading AniketosHEN.** Never load it on top of another
+  HEN such as nexHEN, and make sure the Home screen is fully loaded after a
+  reboot. The HEN chooser now gets built only after the exploit stage has torn
+  down completely; previously DOM work during the final exploit round could
+  disturb the takeover and break SceShellUI toolbox injection later. `host.py`
+  refuses conflicting HEN states and never sends util unless the daemon reports
+  `Toolbox online`; backing out to Home after clicking AniketosHEN laden is
+  recommended.
 - **HEN status stuck on `stalled` / `failed`.** Check the `[HEN]` lines in the
   `host.py` terminal and the PS5 ports: AniketosHEN live means `9048` + `5055`
   open, nexHEN means `2121` / `3232`. If only `9048` is open, reboot the PS5
