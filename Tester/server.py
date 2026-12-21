@@ -41,9 +41,15 @@ DEFAULT_BOOTSTRAPPER = ROOT / "artifacts" / "aniketoshen-1400" / "bootstrapper.e
 DEFAULT_CERT = ROOT / "certs" / "localhost.pem"
 LOG_DIR = TESTER_DIR / "logs"
 BOOTSTRAP_PATH = "/hen/bootstrapper.elf"
+ANIKETOS_DAEMON = ROOT / "artifacts" / "aniketoshen-1400" / "daemon_1400.elf"
+ANIKETOS_UTIL = ROOT / "artifacts" / "aniketoshen-1400" / "util_1400.elf"
+NEXHEN_ELF = ROOT / "artifacts" / "nexhen" / "nexHEN-PS5.elf"
 HEN_FILES = {
-    "/hen/daemon_1400.elf": ROOT / "artifacts" / "aniketoshen-1400" / "daemon_1400.elf",
-    "/hen/util_1400.elf": ROOT / "artifacts" / "aniketoshen-1400" / "util_1400.elf",
+    "/hen/daemon_1400.elf": ANIKETOS_DAEMON,
+    "/hen/util_1400.elf": ANIKETOS_UTIL,
+    "/hen/aniketos/daemon_1400.elf": ANIKETOS_DAEMON,
+    "/hen/aniketos/util_1400.elf": ANIKETOS_UTIL,
+    "/hen/nexhen/nexHEN-PS5.elf": NEXHEN_ELF,
 }
 MANUALS_NAME = "manuals.playstation.net"
 
@@ -325,9 +331,12 @@ class HttpsHandler(http.server.SimpleHTTPRequestHandler):
             state._ip_state(ip)["page_loads"] += 1
         state.event("page_load", ip, ua=self.headers.get("User-Agent", "")[:80])
         html = (ROOT / "document" / "en" / "ps5" / "index.html").read_text(encoding="utf-8")
-        cfg = ('<script>window.HEN_AUTOLOAD_URL = %s; window.HEN_UTIL_URL = %s;</script>\n' %
+        providers = getattr(self.server, "hen_providers", None) or {}
+        cfg = ('<script>window.HEN_AUTOLOAD_URL = %s; window.HEN_UTIL_URL = %s; '
+               'window.HEN_PROVIDERS = %s;</script>\n' %
                (json.dumps(self.server.autoload_url),
-                json.dumps(getattr(self.server, 'util_url', ''))))
+                json.dumps(getattr(self.server, 'util_url', '')),
+                json.dumps(providers)))
         html = html.replace("</head>", cfg + "</head>", 1)
         body = html.encode("utf-8")
         self.send_response(200)
@@ -747,6 +756,15 @@ def main():
     else:
         autoload = args.autoload_url or public_url(ip, args.http_port)
         util_url = ""
+    hen_providers = {
+        "aniketos": {
+            "daemon": http_base + "/hen/aniketos/daemon_1400.elf",
+            "util": http_base + "/hen/aniketos/util_1400.elf",
+        },
+        "nexhen": {
+            "elf": http_base + "/hen/nexhen/nexHEN-PS5.elf",
+        },
+    }
     state = TesterState(boot, sha, verbose=args.verbose)
 
     cert = ensure_cert(args.cert)
@@ -790,6 +808,7 @@ def main():
     https_server.ssl_context = context
     https_server.autoload_url = autoload
     https_server.util_url = util_url
+    https_server.hen_providers = hen_providers
     https_server.verbose = args.verbose
     https_server.state = state
     https_server.public_ip = ip
@@ -799,6 +818,7 @@ def main():
     if boot_server:
         boot_server.autoload_url = autoload
         boot_server.util_url = util_url
+        boot_server.hen_providers = hen_providers
         boot_server.state = state
         boot_server.verbose = args.verbose
         boot_server.public_ip = ip

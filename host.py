@@ -1,6 +1,8 @@
 import argparse
 import functools
+import hashlib
 import http.server
+import json
 import os
 import re
 import signal
@@ -9,6 +11,7 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +21,269 @@ CONFIG_DIR = os.path.join(ROOT, "config")
 # Use user-writable path for dns.conf to avoid permission issues
 DNS_CONF = os.path.join(tempfile.gettempdir(), "galberik_dns.conf")
 DNS_SCRIPT = os.path.join(ROOT, "scripts", "fakedns.py")
+
+ANIKETOS_DIR = os.path.join(ROOT, "artifacts", "aniketoshen-1400")
+NEXHEN_ELF = os.path.join(ROOT, "artifacts", "nexhen", "nexHEN-PS5.elf")
+HEN_PROVIDERS = {
+    "aniketos": {
+        "label": "AniketosHEN",
+        "daemon": os.path.join(ANIKETOS_DIR, "daemon_1400.elf"),
+        "util": os.path.join(ANIKETOS_DIR, "util_1400.elf"),
+    },
+    "nexhen": {
+        "label": "nexHEN",
+        "elf": NEXHEN_ELF,
+    },
+}
+
+HEN_LOCK = threading.RLock()
+HEN_STATE = {
+    "state": "idle",
+    "provider": None,
+    "message": "Bereit.",
+    "updated": time.time(),
+}
+HEN_RUNNING = False
+PS5_OVERRIDE = os.environ.get("PS5_IP", "")
+
+
+def hen_set(state, message, provider=None):
+    with HEN_LOCK:
+        HEN_STATE["state"] = state
+        HEN_STATE["message"] = message
+        if provider is not None:
+            HEN_STATE["provider"] = provider
+        HEN_STATE["updated"] = time.time()
+    print("[HEN] %s: %s" % (state, message), flush=True)
+
+
+def hen_snapshot():
+    with HEN_LOCK:
+        snap = dict(HEN_STATE)
+        snap["running"] = HEN_RUNNING
+        return snap
+
+
+def port_open(host, port, timeout=0.5):
+    try:
+        sock = socket.create_connection((host, port), timeout=timeout)
+        sock.close()
+        return True
+    except OSError:
+        return False
+
+
+class HenStreamer:
+    """Persistent TCP 9021 payload push with stdout/stderr line streaming."""
+
+    def __init__(self, ip, path, label, markers):
+        self.ip = ip
+        self.path = path
+        self.label = label
+        self.markers = markers
+        self.sock = None
+        self.closed = threading.Event()
+        self.thread = None
+        self.buf = b""
+
+    def start(self):
+        with open(self.path, "rb") as fp:
+            data = fp.read()
+        self.sock = socket.create_connection((self.ip, 9021), timeout=10.0)
+        self.sock.settimeout(180.0)
+        print("[HEN] sending %s (%d bytes, sha256 %s) to %s:9021" % (
+            os.path.basename(self.path), len(data),
+            hashlib.sha256(data).hexdigest()[:16], self.ip), flush=True)
+        t0 = time.time()
+        self.sock.sendall(data)
+        print("[HEN] SENT %s %d bytes in %.2f s" % (
+            self.label, len(data), time.time() - t0), flush=True)
+        try:
+            self.sock.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass
+        self.thread = threading.Thread(target=self._reader,
+                                       name="hen-recv-" + self.label,
+                                       daemon=True)
+        self.thread.start()
+
+    def _on_line(self, line):
+        print("[HEN][%s] %s" % (self.label, line), flush=True)
+        for needle, ev in self.markers.items():
+            if needle in line:
+                ev.set()
+
+    def _reader(self):
+        try:
+            self.sock.settimeout(1.0)
+            while not self.closed.is_set():
+                try:
+                    chunk = self.sock.recv(4096)
+                except socket.timeout:
+                    continue
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                self.buf += chunk
+                while b"\n" in self.buf:
+                    raw, self.buf = self.buf.split(b"\n", 1)
+                    line = raw.decode("utf-8", "replace").rstrip("\r")
+                    if line:
+                        self._on_line(line)
+            if self.buf.strip() and not self.closed.is_set():
+                self._on_line(self.buf.decode("utf-8", "replace").strip())
+        finally:
+            self.closed.set()
+
+    def close(self):
+        self.closed.set()
+        if self.sock is not None:
+            try:
+                self.sock.close()
+            except OSError:
+                pass
+
+
+def hen_wait_event(ev, timeout, streamer):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if ev.wait(0.2):
+            return True
+        if streamer.closed.is_set():
+            return ev.wait(0.3)
+    return False
+
+
+def hen_push_aniketos(ip):
+    daemon_path = HEN_PROVIDERS["aniketos"]["daemon"]
+    util_path = HEN_PROVIDERS["aniketos"]["util"]
+    if not os.path.isfile(daemon_path) or not os.path.isfile(util_path):
+        hen_set("failed", "AniketosHEN-Dateien fehlen im artifacts-Ordner.", "aniketos")
+        return
+    if port_open(ip, 9048, 0.4):
+        hen_set("live", "AniketosHEN läuft bereits (Port 9048 offen).", "aniketos")
+        return
+    hen_set("waiting", "Warte auf socksrv auf Port 9021 ...", "aniketos")
+    deadline = time.time() + 30
+    while time.time() < deadline and not port_open(ip, 9021, 0.5):
+        time.sleep(0.3)
+    if not port_open(ip, 9021, 1.0):
+        hen_set("failed", "TCP 9021 ist nicht offen — bitte Exploit erneut versuchen.", "aniketos")
+        return
+    hen_set("sending", "Sende AniketosHEN daemon ...", "aniketos")
+    toolbox = threading.Event()
+    daemon = HenStreamer(ip, daemon_path, "daemon", {
+        "Toolbox online": toolbox,
+        "welcome to AniketosHEN": toolbox,
+    })
+    try:
+        daemon.start()
+    except OSError as exc:
+        hen_set("failed", "daemon-Push fehlgeschlagen: %s" % exc, "aniketos")
+        return
+    try:
+        got = hen_wait_event(toolbox, 90, daemon)
+        if not got and not port_open(ip, 9048, 1.0):
+            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online. Erneut versuchen?", "aniketos")
+            return
+        hen_set("booting", "Toolbox online — starte util ...", "aniketos")
+        time.sleep(2.0)
+        attached = threading.Event()
+        util = HenStreamer(ip, util_path, "util", {
+            "starting AniketosHEN Utilities": attached,
+            "[remote] ShellUI attached": attached,
+        })
+        try:
+            util.start()
+        except OSError as exc:
+            hen_set("failed", "util-Push fehlgeschlagen: %s" % exc, "aniketos")
+            return
+        hen_wait_event(attached, 60, util)
+        ok = port_open(ip, 9048, 1.0) or attached.is_set()
+        if ok:
+            hen_set("live", "AniketosHEN ist bereit — Toolbox online, ShellUI attached. Viel Spaß!", "aniketos")
+        else:
+            hen_set("stalled", "util gesendet, aber ShellUI noch nicht attached. Erneut versuchen?", "aniketos")
+    finally:
+        daemon.close()
+
+
+def hen_push_nexhen(ip):
+    elf = HEN_PROVIDERS["nexhen"]["elf"]
+    if not os.path.isfile(elf):
+        hen_set("failed", "nexHEN-PS5.elf fehlt im artifacts-Ordner.", "nexhen")
+        return
+    if any(port_open(ip, p, 0.25) for p in (2323, 8080, 2121, 3232)):
+        hen_set("live", "nexHEN läuft bereits.", "nexhen")
+        return
+    hen_set("waiting", "Warte auf socksrv auf Port 9021 ...", "nexhen")
+    deadline = time.time() + 30
+    while time.time() < deadline and not port_open(ip, 9021, 0.5):
+        time.sleep(0.3)
+    if not port_open(ip, 9021, 1.0):
+        hen_set("failed", "TCP 9021 ist nicht offen — bitte Exploit erneut versuchen.", "nexhen")
+        return
+    hen_set("sending", "Sende nexHEN-PS5.elf (2,1 MB) ...", "nexhen")
+    unpacked = threading.Event()
+    stream = HenStreamer(ip, elf, "nexhen", {
+        "nexHEN": unpacked,
+    })
+    try:
+        stream.start()
+    except OSError as exc:
+        hen_set("failed", "nexHEN-Push fehlgeschlagen: %s" % exc, "nexhen")
+        return
+    try:
+        hen_set("booting", "nexHEN wird entpackt und gestartet ...", "nexhen")
+        deadline = time.time() + 45
+        live = False
+        while time.time() < deadline:
+            if any(port_open(ip, p, 0.25) for p in (2323, 8080, 2121, 3232)):
+                live = True
+                break
+            time.sleep(0.5)
+        if live:
+            hen_set("live", "nexHEN ist bereit — Toolbox unter Einstellungen ★ nexHEN Toolbox. Viel Spaß!", "nexhen")
+        elif unpacked.is_set() or stream.closed.is_set():
+            hen_set("live", "nexHEN wurde geladen. Falls die Toolbox nicht erscheint: Circle/Home drücken.", "nexhen")
+        else:
+            hen_set("stalled", "nexHEN gesendet, aber keine Dienste sichtbar. Erneut versuchen?", "nexhen")
+    finally:
+        stream.close()
+
+
+def start_hen_load(provider, ip, force=False):
+    global HEN_RUNNING
+    if provider not in HEN_PROVIDERS:
+        hen_set("failed", "Unbekannter HEN-Anbieter: %s" % provider)
+        return
+    with HEN_LOCK:
+        if HEN_RUNNING:
+            print("[HEN] push already running; ignoring %s request" % provider, flush=True)
+            return
+        HEN_RUNNING = True
+        HEN_STATE["state"] = "waiting"
+        HEN_STATE["provider"] = provider
+        HEN_STATE["message"] = "HEN-Anforderung erhalten ..."
+        HEN_STATE["updated"] = time.time()
+    target = PS5_OVERRIDE or ip
+    print("[HEN] request provider=%s ip=%s force=%s" % (provider, target, force), flush=True)
+
+    def worker():
+        global HEN_RUNNING
+        try:
+            if provider == "aniketos":
+                hen_push_aniketos(target)
+            elif provider == "nexhen":
+                hen_push_nexhen(target)
+        except Exception as exc:
+            hen_set("failed", "HEN-Load Fehler: %s" % exc, provider)
+        finally:
+            with HEN_LOCK:
+                HEN_RUNNING = False
+
+    threading.Thread(target=worker, name="hen-load-" + provider, daemon=True).start()
 
 
 class RequestHandler(http.server.SimpleHTTPRequestHandler):
@@ -38,6 +304,15 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
         self.path = re.sub(r"^\/document\/(\w{2})\/ps5", "/document/en/ps5", self.path)
 
     def do_GET(self):
+        path_only = self.path.split("?", 1)[0]
+        if path_only == "/hen/status":
+            body = json.dumps(hen_snapshot()).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return None
         if self.path.startswith("/document/en/ps5/index.html") and "frame=1" in self.path:
             self.path = "/document/en/ps5/frame_probe.html"
         self.replace_locale()
@@ -78,6 +353,11 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
         print("[LOG] beacon %s %s" % (tag, data), flush=True)
         self.send_response(204)
         self.end_headers()
+        if tag == "HEN_LOAD":
+            fields = dict(re.findall(r"([A-Za-z0-9_]+)=([^&|]*)", data))
+            provider = fields.get("hen") or fields.get("provider") or "aniketos"
+            force = fields.get("force") == "1"
+            start_hen_load(provider, self.client_address[0], force=force)
 
 
 def stop(signum, frame):
@@ -155,8 +435,13 @@ def main():
     parser.add_argument("--port", default=os.environ.get("PS5_HOST_PORT", "443"))
     parser.add_argument("--dns-port", default=os.environ.get("PS5_DNS_PORT", "53"))
     parser.add_argument("--ip", default=os.environ.get("PS5_IP", ""))
+    parser.add_argument("--ps5", default=os.environ.get("PS5_IP", ""),
+                        help="PS5 IP for HEN push (default: IP of the PS5 that loaded the page)")
     parser.add_argument("--no-dns", action="store_true")
     args = parser.parse_args()
+
+    global PS5_OVERRIDE
+    PS5_OVERRIDE = args.ps5 or PS5_OVERRIDE
 
     try:
         port = int(args.port)

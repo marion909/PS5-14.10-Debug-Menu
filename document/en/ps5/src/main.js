@@ -136,4 +136,417 @@ async function main() {
 }
 //#endregion
 
+//#region HEN launcher UI (built only after a successful jailbreak so the
+// calibrated pre-exploit DOM/heap layout stays byte-for-byte unchanged)
+const HEN_UI = {
+  root: null,
+  status: null,
+  progress: null,
+  toggle: null,
+  cards: {},
+  busy: false,
+  info: null,
+};
+
+const HEN_META = {
+  aniketos: {
+    name: 'AniketosHEN',
+    tag: 'Empfohlen',
+    desc: 'Toolbox, ShellUI-Overlay mit FPS/Hardware-Anzeige, Plugins und Debug-Settings.',
+    cta: 'AniketosHEN laden',
+  },
+  nexhen: {
+    name: 'nexHEN',
+    tag: 'v1.10',
+    desc: 'Toolbox, Home-Ordner, Overlay, Plugins, PKG-Installer, FTP und Web-Server.',
+    cta: 'nexHEN laden',
+  },
+};
+
+function henUiReport(tag, data) {
+  try {
+    if (typeof send_beacon_sync === 'function') send_beacon_sync(tag, String(data));
+  } catch (ignore_report) {}
+}
+
+function henUiStatus(text, kind) {
+  if (!HEN_UI.status) return;
+  HEN_UI.status.textContent = String(text);
+  HEN_UI.status.className = kind || '';
+}
+
+function henUiSetBusy(busy) {
+  HEN_UI.busy = !!busy;
+  const ids = Object.keys(HEN_UI.cards);
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    const card = HEN_UI.cards[id];
+    card.disabled = HEN_UI.busy;
+    const cta = card.querySelector('.hen-cta');
+    if (cta) cta.textContent = HEN_UI.busy ? 'Bitte warten ...' : HEN_META[id].cta;
+  }
+  if (HEN_UI.progress) HEN_UI.progress.className = HEN_UI.busy ? 'on' : '';
+}
+
+function henUiDone(message) {
+  henUiSetBusy(false);
+  henUiStatus(message || 'HEN ist bereit. Viel Spaß!', 'ok');
+  const ids = Object.keys(HEN_UI.cards);
+  for (let i = 0; i < ids.length; i++) {
+    const cta = HEN_UI.cards[ids[i]].querySelector('.hen-cta');
+    if (cta) cta.textContent = 'Erneut laden';
+  }
+}
+
+function henUiFail(message) {
+  henUiSetBusy(false);
+  henUiStatus(message || 'HEN konnte nicht geladen werden. Erneut versuchen?', 'err');
+}
+
+function henUiToggleConsole() {
+  if (!HEN_UI.root) return;
+  const hideUi = HEN_UI.root.style.display !== 'none';
+  HEN_UI.root.style.display = hideUi ? 'none' : 'flex';
+  const con = document.getElementById('console');
+  if (con) con.className = hideUi ? '' : 'hen-hidden';
+  if (HEN_UI.toggle) HEN_UI.toggle.textContent = hideUi ? 'HEN-Menü' : 'Konsole';
+}
+
+function henUiBuild(info) {
+  if (HEN_UI.root) return;
+  const root = document.createElement('div');
+  root.id = 'hen-ui';
+
+  const brand = document.createElement('div');
+  brand.className = 'hen-brand';
+  brand.textContent = 'PS5 HEN';
+  root.appendChild(brand);
+
+  const sub = document.createElement('div');
+  sub.className = 'hen-sub';
+  sub.textContent = 'Jailbreak erfolgreich — wähle deinen Homebrew Enabler';
+  root.appendChild(sub);
+
+  const cards = document.createElement('div');
+  cards.className = 'hen-cards';
+  const ids = ['aniketos', 'nexhen'];
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    const meta = HEN_META[id];
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'hen-card';
+    card.setAttribute('data-hen', id);
+    if (i === 0) card.autofocus = true;
+
+    const tag = document.createElement('span');
+    tag.className = 'hen-tag';
+    tag.textContent = meta.tag;
+    card.appendChild(tag);
+
+    const name = document.createElement('span');
+    name.className = 'hen-name';
+    name.textContent = meta.name;
+    card.appendChild(name);
+
+    const desc = document.createElement('span');
+    desc.className = 'hen-desc';
+    desc.textContent = meta.desc;
+    card.appendChild(desc);
+
+    const cta = document.createElement('span');
+    cta.className = 'hen-cta';
+    cta.textContent = meta.cta;
+    card.appendChild(cta);
+
+    card.addEventListener('click', function () { henUiLoad(id); });
+    HEN_UI.cards[id] = card;
+    cards.appendChild(card);
+  }
+  root.appendChild(cards);
+
+  const progress = document.createElement('div');
+  progress.id = 'hen-progress';
+  root.appendChild(progress);
+  HEN_UI.progress = progress;
+
+  const status = document.createElement('div');
+  status.id = 'hen-status';
+  root.appendChild(status);
+  HEN_UI.status = status;
+
+  const hint = document.createElement('div');
+  hint.className = 'hen-hint';
+  hint.textContent = 'Nach dem Laden ggf. mit CIRCLE zur Home-Zentrale zurückgehen.';
+  root.appendChild(hint);
+
+  document.body.appendChild(root);
+  HEN_UI.root = root;
+  HEN_UI.info = info || {};
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'hen-console-toggle';
+  toggle.textContent = 'Konsole';
+  toggle.addEventListener('click', henUiToggleConsole);
+  document.body.appendChild(toggle);
+  HEN_UI.toggle = toggle;
+
+  try { HEN_UI.cards.aniketos.focus(); } catch (ignore_focus) {}
+}
+
+function henUiShow(info) {
+  henUiBuild(info);
+  const pid = info && info.pid !== undefined ? ' (PID ' + info.pid + ')' : '';
+  henUiStatus('Jailbreak erfolgreich' + pid + ' — HEN auswählen und laden.', 'ok');
+  const con = document.getElementById('console');
+  if (con) con.className = 'hen-hidden';
+  if (globalThis.HEN_AUTO_LOAD === true) {
+    const pick = globalThis.HEN_DEFAULT === 'nexhen' ? 'nexhen' : 'aniketos';
+    setTimeout(function () { henUiLoad(pick); }, 300);
+  }
+}
+
+function henUiPollHost(provider) {
+  const started = Date.now();
+  const label = (HEN_META[provider] && HEN_META[provider].name) || provider;
+  function poll() {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', '/hen/status?t=' + Date.now(), true);
+      xhr.timeout = 5000;
+      xhr.onload = function () {
+        let st = null;
+        try { st = JSON.parse(xhr.responseText || '{}'); } catch (ignore_json) {}
+        if (st && st.state === 'live') {
+          henUiDone(st.message || (label + ' ist bereit.'));
+          return;
+        }
+        if (st && (st.state === 'failed' || st.state === 'stalled')) {
+          henUiFail(st.message || (label + ' konnte nicht geladen werden.'));
+          return;
+        }
+        if (st && st.message) henUiStatus(st.message, 'busy');
+        if (Date.now() - started > 180000) {
+          henUiFail('Zeitüberschreitung beim Laden von ' + label + '.');
+          return;
+        }
+        setTimeout(poll, 700);
+      };
+      xhr.onerror = function () {
+        if (Date.now() - started > 180000) henUiFail('Host-Status nicht erreichbar.');
+        else setTimeout(poll, 1500);
+      };
+      xhr.ontimeout = function () {
+        if (Date.now() - started > 180000) henUiFail('Host-Status Zeitüberschreitung.');
+        else setTimeout(poll, 1500);
+      };
+      xhr.send();
+    } catch (ignore_poll) {
+      setTimeout(poll, 1200);
+    }
+  }
+  setTimeout(poll, 400);
+}
+
+function henUiHostPush(provider) {
+  const label = (HEN_META[provider] && HEN_META[provider].name) || provider;
+  henUiStatus('Fordere ' + label + ' vom Host an ...', 'busy');
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/beacon/HEN_LOAD', true);
+    xhr.setRequestHeader('Content-Type', 'text/plain');
+    xhr.onload = function () { henUiPollHost(provider); };
+    xhr.onerror = function () {
+      henUiFail('Host nicht erreichbar — ' + label + ' konnte nicht angefordert werden.');
+    };
+    xhr.send('hen=' + encodeURIComponent(provider) + '&force=1&t=' + Date.now());
+  } catch (error) {
+    henUiFail('HEN-Anfrage fehlgeschlagen: ' + String((error && error.message) || error));
+  }
+}
+
+function henUiPullAniketos(prov) {
+  const url = prov.daemon || prov.url || '';
+  const utilUrl = prov.util || '';
+  if (!url) { henUiFail('Keine AniketosHEN-URL auf dem Host hinterlegt.'); return; }
+  const base = 'http://127.0.0.1:9021/?uri=';
+  let tries = 0;
+  let daemonReady = false;
+  let utilStarted = false;
+  let utilDone = false;
+
+  function finish(data) {
+    if (utilDone) return;
+    utilDone = true;
+    henUiDone('AniketosHEN ist bereit — Toolbox/Overlay erscheint auf dem Home-Screen.');
+  }
+
+  function startUtil(reason) {
+    if (utilStarted) return;
+    utilStarted = true;
+    if (!utilUrl) {
+      henUiDone('AniketosHEN daemon gestartet.');
+      return;
+    }
+    henUiStatus('AniketosHEN: starte util (' + reason + ') ...', 'busy');
+    try {
+      const x2 = new XMLHttpRequest();
+      x2.open('GET', base + encodeURIComponent(utilUrl) + '&t=' + Date.now(), true);
+      x2.timeout = 0;
+      let said = false;
+      x2.onprogress = function () {
+        const t = String(x2.responseText || '');
+        if (!said && (t.indexOf('ShellUI attached') >= 0 || t.indexOf('util daemon entered') >= 0)) {
+          said = true;
+          henUiStatus('AniketosHEN: util läuft - ShellUI attached.', 'busy');
+        }
+        if (t.indexOf('ShellUI attached') >= 0) {
+          henUiReport('HEN_PULL', 'hen=aniketos|stage=util|done=1');
+          finish(t);
+        }
+      };
+      x2.onload = function () {
+        const t = String(x2.responseText || '');
+        henUiReport('HEN_PULL', 'hen=aniketos|stage=util|status=' + x2.status);
+        if (x2.status >= 200 && x2.status < 300) finish(t);
+        else henUiFail('AniketosHEN util-Pull fehlgeschlagen (HTTP ' + x2.status + ').');
+      };
+      x2.onerror = function () {
+        henUiReport('HEN_PULL', 'hen=aniketos|stage=util|status=error');
+        if (!utilDone) henUiFail('AniketosHEN util-Verbindung fehlgeschlagen. Erneut versuchen?');
+      };
+      x2.send();
+      setTimeout(function () {
+        if (!utilDone && utilStarted && said) {
+          henUiReport('HEN_PULL', 'hen=aniketos|stage=util|done=1');
+          finish('');
+        }
+      }, 20000);
+    } catch (e) {
+      henUiFail('AniketosHEN util-Start fehlgeschlagen.');
+    }
+  }
+
+  function startDaemon() {
+    tries++;
+    henUiStatus('AniketosHEN: starte daemon (Versuch ' + tries + ') ...', 'busy');
+    try {
+      const x1 = new XMLHttpRequest();
+      x1.open('GET', base + encodeURIComponent(url) + '&t=' + Date.now(), true);
+      x1.timeout = 0;
+      x1.onprogress = function () {
+        const t = String(x1.responseText || '');
+        if (t.indexOf('Toolbox online') >= 0 || t.indexOf('StartUp thread') >= 0) {
+          if (!daemonReady) {
+            daemonReady = true;
+            henUiStatus('AniketosHEN: Toolbox online - starte util ...', 'busy');
+            setTimeout(function () { startUtil('daemon-ready'); }, 2000);
+          }
+        }
+      };
+      x1.onload = function () {
+        const t = String(x1.responseText || '');
+        henUiReport('HEN_PULL', 'hen=aniketos|stage=daemon|status=' + x1.status + '|len=' + t.length);
+        if (!daemonReady && (t.indexOf('Toolbox online') >= 0 || t.indexOf('StartUp thread') >= 0)) {
+          daemonReady = true;
+          setTimeout(function () { startUtil('daemon-load'); }, 1500);
+        } else if (x1.status < 200 || x1.status >= 300) {
+          if (tries < 3) setTimeout(startDaemon, 1500);
+          else henUiFail('AniketosHEN daemon-Pull fehlgeschlagen (HTTP ' + x1.status + ').');
+        }
+      };
+      x1.onerror = function () {
+        henUiReport('HEN_PULL', 'hen=aniketos|stage=daemon|status=error');
+        if (daemonReady) startUtil('daemon-error');
+        else if (tries < 3) setTimeout(startDaemon, 1500);
+        else henUiFail('AniketosHEN daemon nicht erreichbar (socksrv :9021). Erneut versuchen?');
+      };
+      x1.send();
+      setTimeout(function () { if (!utilStarted) startUtil('timer'); }, 14000);
+    } catch (e) {
+      if (tries < 3) setTimeout(startDaemon, 1500);
+      else henUiFail('AniketosHEN daemon-Start fehlgeschlagen.');
+    }
+  }
+
+  setTimeout(startDaemon, 1000);
+}
+
+function henUiPullNexhen(prov) {
+  const url = prov.elf || prov.url || '';
+  if (!url) { henUiFail('Keine nexHEN-URL auf dem Host hinterlegt.'); return; }
+  const target = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(url) + '&t=' + Date.now();
+  let tries = 0;
+  let sawPacking = false;
+  let done = false;
+
+  function finish() {
+    if (done) return;
+    done = true;
+    henUiReport('HEN_PULL', 'hen=nexhen|status=ok|done=1');
+    henUiDone('nexHEN wurde geladen — Toolbox unter Einstellungen ★ nexHEN Toolbox.');
+  }
+
+  function attempt() {
+    tries++;
+    let settled = false;
+    henUiStatus('nexHEN: lade ELF über socksrv (Versuch ' + tries + ') ...', 'busy');
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', target, true);
+      xhr.timeout = 0;
+      xhr.onprogress = function () {
+        const t = String(xhr.responseText || '');
+        if (!sawPacking && (t.indexOf('nexHEN') >= 0 || t.indexOf('unpacked bytes') >= 0)) {
+          sawPacking = true;
+          henUiStatus('nexHEN wird entpackt und gestartet ...', 'busy');
+          setTimeout(function () { if (!done && sawPacking) finish(); }, 12000);
+        }
+      };
+      xhr.onload = function () {
+        if (settled) return; settled = true;
+        const t = String(xhr.responseText || '');
+        henUiReport('HEN_PULL', 'hen=nexhen|status=' + xhr.status + '|len=' + t.length);
+        if (xhr.status >= 200 && xhr.status < 300) finish();
+        else if (tries < 3) setTimeout(attempt, 1200);
+        else henUiFail('nexHEN-Pull fehlgeschlagen (HTTP ' + xhr.status + ').');
+      };
+      xhr.onerror = function () {
+        if (settled) return; settled = true;
+        henUiReport('HEN_PULL', 'hen=nexhen|status=error');
+        if (sawPacking) { finish(); return; }
+        if (tries < 20) setTimeout(attempt, 600);
+        else henUiFail('nexHEN: socksrv :9021 nicht erreichbar. Erneut versuchen?');
+      };
+      xhr.ontimeout = function () {
+        if (settled) return; settled = true;
+        if (sawPacking) finish();
+        else henUiFail('nexHEN-Pull Zeitüberschreitung.');
+      };
+      xhr.send();
+    } catch (e) {
+      if (tries < 20) setTimeout(attempt, 600);
+      else henUiFail('nexHEN-Start fehlgeschlagen.');
+    }
+  }
+  setTimeout(attempt, 1000);
+}
+
+function henUiLoad(provider) {
+  if (HEN_UI.busy) return;
+  if (!HEN_META[provider]) return;
+  henUiSetBusy(true);
+  const providers = globalThis.HEN_PROVIDERS;
+  const prov = providers && providers[provider] ? providers[provider] : null;
+  if (prov) {
+    if (provider === 'aniketos') henUiPullAniketos(prov);
+    else henUiPullNexhen(prov);
+  } else {
+    henUiHostPush(provider);
+  }
+}
+
+globalThis.henUiShow = henUiShow;
+
 main().catch((error) => logger.error((error && error.stack) || error));

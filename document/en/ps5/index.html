@@ -26,6 +26,188 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
+
+      #console.hen-hidden {
+        display: none;
+      }
+
+      #hen-ui {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 28px;
+        box-sizing: border-box;
+        overflow: auto;
+        background: radial-gradient(circle at 50% 0%, #17243d 0%, #080c16 68%);
+        color: #e8eefc;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        text-align: center;
+      }
+
+      .hen-brand {
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: 5px;
+        color: #ffffff;
+        text-shadow: 0 0 24px rgba(126, 224, 255, 0.35);
+      }
+
+      .hen-sub {
+        font-size: 15px;
+        color: #9fb2d4;
+        margin-bottom: 8px;
+      }
+
+      .hen-cards {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+        width: 100%;
+        max-width: 780px;
+      }
+
+      .hen-card {
+        flex: 1 1 280px;
+        max-width: 370px;
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 20px;
+        border: 1px solid #2a3a58;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #131d32 0%, #0c1322 100%);
+        color: #e8eefc;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+      }
+
+      .hen-card:hover:not(:disabled),
+      .hen-card:focus:not(:disabled) {
+        border-color: #6fb7ff;
+        box-shadow: 0 0 0 2px rgba(111, 183, 255, 0.28);
+        transform: translateY(-1px);
+        outline: none;
+      }
+
+      .hen-card:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+
+      .hen-tag {
+        align-self: flex-start;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #1b3a2b;
+        color: #8ff0b4;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+      }
+
+      .hen-name {
+        font-size: 23px;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      .hen-desc {
+        flex: 1 1 auto;
+        font-size: 13px;
+        line-height: 1.45;
+        color: #a9b8d6;
+      }
+
+      .hen-cta {
+        font-size: 13px;
+        font-weight: 700;
+        color: #7ee0ff;
+      }
+
+      #hen-progress {
+        display: none;
+        width: 520px;
+        max-width: 80vw;
+        height: 6px;
+        margin-top: 4px;
+        border-radius: 3px;
+        background: #1c2940;
+        overflow: hidden;
+      }
+
+      #hen-progress.on {
+        display: block;
+      }
+
+      #hen-progress.on::after {
+        content: "";
+        display: block;
+        width: 35%;
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #2b6678, #7ee0ff);
+        animation: hen-bar 1.1s ease-in-out infinite;
+      }
+
+      @keyframes hen-bar {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(310%); }
+      }
+
+      #hen-status {
+        min-height: 22px;
+        max-width: 720px;
+        font-size: 14px;
+        line-height: 1.4;
+        color: #b9c7e4;
+      }
+
+      #hen-status.busy {
+        color: #9fd8ff;
+      }
+
+      #hen-status.ok {
+        color: #8ff0b4;
+      }
+
+      #hen-status.err {
+        color: #ff9aa8;
+      }
+
+      .hen-hint {
+        font-size: 11px;
+        color: #6f82a6;
+      }
+
+      #hen-console-toggle {
+        position: fixed;
+        right: 14px;
+        bottom: 12px;
+        z-index: 30;
+        padding: 8px 12px;
+        border: 1px solid #2a3a58;
+        border-radius: 8px;
+        background: #121b2f;
+        color: #9fb4da;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        font-size: 12px;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
