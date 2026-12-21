@@ -222,10 +222,27 @@ offsets are shared.
 ## Quick start
 
 ```sh
-git clone https://github.com/MotoSquid/PS5-14.00-Debug-Menu.git
-cd PS5-14.00-Debug-Menu
-sudo python3 host.py
+git clone https://github.com/marion909/PS5-14.10-Debug-Menu.git
+cd PS5-14.10-Debug-Menu
+sudo python3 host.py --ps5 <PS5_IP>
 ```
+
+`host.py` starts the fake DNS server (UDP 53) and the HTTPS host (TCP 443),
+serves the exploit page and provides the HEN push endpoints (`/hen/status`,
+`POST /beacon/HEN_LOAD`). The page shows a **Jailbreak** button; the exploit
+only starts when you press it. After a successful run a second screen lets you
+choose the HEN to load:
+
+- **AniketosHEN** — `artifacts/aniketoshen-1400/daemon_1400.elf` +
+  `util_1400.elf`, pushed by `host.py` over TCP 9021 in two stages.
+- **nexHEN** — currently **disabled** in the UI. The v1.10 ELF is included
+  under `artifacts/nexhen/` (see its README) but should not be loaded over a
+  running AniketosHEN.
+
+`--ps5` is optional; without it `host.py` uses the IP of the console that
+opened the page. `python3 host.py --help` lists `--port`, `--dns-port`, `--ip`,
+`--ps5` and `--no-dns`; `PS5_HOST_PORT`, `PS5_DNS_PORT` and `PS5_IP` provide
+the same defaults through the environment.
 
 This repository's 14.00 probe is the default POC
 (`window.POC_SCRIPT = 'payload.probe757.js'` in `document/en/ps5/index.html`).
@@ -247,16 +264,13 @@ physical-write walkthrough.
 
 For a public server that remote testers can use with only one DNS setting
 (no laptop server or YouTube), see [`Tester/README.md`](Tester/README.md) and
-[`Tester/server.py`](Tester/server.py).
+[`Tester/server.py`](Tester/server.py). The Tester server injects the HEN
+provider URLs into the page; the same HEN selection screen uses a browser pull
+via socksrv (`127.0.0.1:9021`) instead of a host-side push.
 
 `sudo` is required on Linux and macOS to bind `443` and `53`. On Windows run
 `py host.py` (or `python host.py`) without elevation, and allow Python through
 the firewall once so the console can reach the HTTPS host.
-
-`host.py` detects the host LAN address, writes a temporary DNS config, and starts the
-fake DNS server and the HTTPS host. `python3 host.py --help` lists `--port`,
-`--dns-port`, `--ip`, and `--no-dns`; `PS5_HOST_PORT`, `PS5_DNS_PORT` and
-`PS5_IP` provide the same defaults through the environment.
 
 The address comes from the default route. With a VPN or several adapters the
 wrong one can be picked, so pass `--ip` or `PS5_IP` to override it. Use
@@ -267,7 +281,28 @@ On the console:
 1. Settings → Network → Set Up Internet Connection → Advanced → DNS:
    primary = host IP, secondary = `0.0.0.0`.
 2. Settings → User's Guide, accept the untrusted certificate once.
-3. The page runs the chain and reports progress through beacons.
+3. Press the big **Jailbreak** button in the middle of the page. The exploit
+   does **not** run automatically on page load; wait for the status message
+   and keep User's Guide open.
+4. On success the page switches to the HEN chooser. Select **AniketosHEN
+   laden** and wait until the status reports **live** (Toolbox online, ShellUI
+   attached). Then back out to the Home screen (Circle / PS → Home).
+5. **After a PS5 reboot, wait about 2 minutes** until the Home screen and
+   SceShellUI have fully settled before opening User's Guide and loading
+   AniketosHEN. Loading it too early can crash SceShellUI; `host.py` detects a
+   reboot and temporarily blocks the HEN push with a countdown message.
+6. Never load AniketosHEN on top of another running HEN (e.g. nexHEN). If
+   another HEN was loaded, reboot the PS5 first; `host.py` refuses conflicting
+   loads when it sees the other HEN's ports.
+
+On a miss or failed HEN load, close User's Guide completely with **Circle**,
+wait briefly, then reopen it with **Cross** (fresh WebContent process). Do not
+use `location.reload()`.
+
+HEN push from `host.py` writes its progress to the terminal (`[HEN] ...`) and
+to the page status. The daemon is only followed by the util push after the
+daemon explicitly logs `Toolbox online` / `StartUp thread`; if that injection
+fails, no util is sent and the console is left untouched with a restart hint.
 
 ## Chain
 
@@ -488,11 +523,24 @@ Everything goes to the console of the Python process:
   forward them on the router; the console itself always targets `443`/`53`.
 - **Unreliable runs.** Reliability depends on the WebContent heap state. Close
   and reopen User's Guide so each attempt runs in a fresh process.
+- **Jailbreak button does nothing / page never starts the exploit.** The page
+  intentionally waits for the **Jailbreak** click. If the button is disabled
+  after a failure, close User's Guide with Circle and reopen it with Cross.
+- **PS5 crashes when loading AniketosHEN.** Two common causes: loading it
+  during the first ~2 minutes after a cold boot (SceShellUI not ready yet), or
+  loading it on top of another HEN such as nexHEN. Reboot the PS5, wait about
+  2 minutes at the Home screen, then run Jailbreak and load AniketosHEN.
+  `host.py` blocks pushes during a detected post-boot settle window and refuses
+  conflicting HEN states; wait for the status message and retry.
+- **HEN status stuck on `stalled` / `failed`.** Check the `[HEN]` lines in the
+  `host.py` terminal and the PS5 ports: AniketosHEN live means `9048` + `5055`
+  open, nexHEN means `2121` / `3232`. If only `9048` is open, reboot the PS5
+  and start cleanly instead of pushing the daemon again.
 
 ## Repository layout
 
 ```text
-host.py                          HTTPS host, beacon receiver and launcher
+host.py                          HTTPS host, beacon receiver, launcher UI backend, HEN push/status (/hen/status)
 scripts/fakedns.py               fake DNS server
 scripts/dumpserver.py            optional TCP dump receiver (5656)
 certs/                           local TLS material (certificate + key)
@@ -512,7 +560,8 @@ ANIKETOSHEN_14.00.md             live + source-rebuilt AniketosHEN v0.04w on 14.
 14.10-DEBUG-MENU.md              14.10 Debug Settings, JIT, elfldr loader, AniketosHEN
 Tester/README.md                 public remote-tester server guide + capacity + telemetry
 Tester/server.py                 public DNS + HTTPS page + HTTP bootstrapper pull server
-artifacts/aniketoshen-1400/      source patch, BUILD_INFO, SHA1SUMS (rebuilt 14.00 ELFs in release)
+artifacts/aniketoshen-1400/      source patch, BUILD_INFO, SHA1SUMS, daemon_1400.elf, util_1400.elf
+artifacts/nexhen/                nexHEN v1.10 PS5 ELF + SHA256 + license note (UI option currently disabled)
 ROADMAP_14.00.md                 visual progress ladder: retail 14.00 → Linux
 assets/debug-settings-14.00.png  PS5 14.00 Debug Settings console screenshot
 assets/aniketoshen-14.00-home.jpg  AniketosHEN stats overlay live on PS5 14.00 Home
@@ -543,7 +592,7 @@ SANDBOX_MAP.md                   Phase 1 sandbox probe details and raw results
 document/en/ps5/
   index.html                     User's Guide entry page (selects probe757)
   src/core.js                    logger, version, syscall table
-  src/main.js                    bootstrap and firmware selection
+  src/main.js                    start screen (Jailbreak button), bootstrap, firmware selection, HEN chooser UI
   src/poc/payload.js             notification POC plan
   src/poc/payload.probe714.js    earlier 14.00 PTE-remap Debug Settings unlock
   src/poc/payload.probe722.js    14.00 GPU-vmid physical-write Debug Settings unlock
