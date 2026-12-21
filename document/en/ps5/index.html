@@ -66,6 +66,43 @@
         margin-bottom: 8px;
       }
 
+      #hen-jailbreak-btn {
+        display: block;
+        width: 300px;
+        max-width: 82vw;
+        margin: 40px auto 8px;
+        padding: 22px 28px;
+        border: 1px solid #4b8fd6;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #2c7be5 0%, #1957b8 100%);
+        color: #ffffff;
+        font: inherit;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        cursor: pointer;
+        box-shadow: 0 8px 30px rgba(44, 123, 229, 0.35);
+        transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      }
+
+      #hen-jailbreak-btn:hover:not(:disabled),
+      #hen-jailbreak-btn:focus:not(:disabled) {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+        box-shadow: 0 0 0 3px rgba(126, 224, 255, 0.35), 0 10px 34px rgba(44, 123, 229, 0.45);
+        outline: none;
+      }
+
+      #hen-jailbreak-btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+        box-shadow: none;
+      }
+
+      #hen-jailbreak-btn:disabled + #hen-progress {
+        margin-top: 18px;
+      }
+
       .hen-cards {
         display: flex;
         flex-wrap: wrap;

@@ -136,15 +136,16 @@ async function main() {
 }
 //#endregion
 
-//#region HEN launcher UI (built only after a successful jailbreak so the
-// calibrated pre-exploit DOM/heap layout stays byte-for-byte unchanged)
+//#region HEN launcher UI (start screen with Jailbreak button, then HEN choice)
 const HEN_UI = {
   root: null,
   status: null,
   progress: null,
   toggle: null,
+  startBtn: null,
   cards: {},
   busy: false,
+  running: false,
   info: null,
 };
 
@@ -212,10 +213,114 @@ function henUiToggleConsole() {
   if (HEN_UI.toggle) HEN_UI.toggle.textContent = hideUi ? 'HEN-Menü' : 'Konsole';
 }
 
-function henUiBuild(info) {
-  if (HEN_UI.root) return;
+function henUiEnsureRoot() {
+  if (HEN_UI.root) return HEN_UI.root;
   const root = document.createElement('div');
   root.id = 'hen-ui';
+  document.body.appendChild(root);
+  HEN_UI.root = root;
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'hen-console-toggle';
+  toggle.textContent = 'Konsole';
+  toggle.addEventListener('click', henUiToggleConsole);
+  document.body.appendChild(toggle);
+  HEN_UI.toggle = toggle;
+  return root;
+}
+
+function henUiClearRoot() {
+  const root = HEN_UI.root;
+  if (!root) return;
+  while (root.firstChild) root.removeChild(root.firstChild);
+  HEN_UI.status = null;
+  HEN_UI.progress = null;
+  HEN_UI.startBtn = null;
+  HEN_UI.cards = {};
+}
+
+function henUiInitStart() {
+  const root = henUiEnsureRoot();
+  henUiClearRoot();
+
+  const brand = document.createElement('div');
+  brand.className = 'hen-brand';
+  brand.textContent = 'PS5 HEN';
+  root.appendChild(brand);
+
+  const sub = document.createElement('div');
+  sub.className = 'hen-sub';
+  sub.textContent = 'Jailbreak Launcher · PS5 14.00 / 14.10';
+  root.appendChild(sub);
+
+  const startBtn = document.createElement('button');
+  startBtn.type = 'button';
+  startBtn.id = 'hen-jailbreak-btn';
+  startBtn.textContent = 'Jailbreak';
+  startBtn.autofocus = true;
+  startBtn.addEventListener('click', henStartJailbreak);
+  root.appendChild(startBtn);
+  HEN_UI.startBtn = startBtn;
+
+  const progress = document.createElement('div');
+  progress.id = 'hen-progress';
+  root.appendChild(progress);
+  HEN_UI.progress = progress;
+
+  const status = document.createElement('div');
+  status.id = 'hen-status';
+  status.textContent = 'Bereit — drücke Jailbreak, um zu starten.';
+  root.appendChild(status);
+  HEN_UI.status = status;
+
+  const hint = document.createElement('div');
+  hint.className = 'hen-hint';
+  hint.textContent = 'Bei einem Fehlversuch: User\'s Guide mit CIRCLE schließen und mit CROSS neu öffnen.';
+  root.appendChild(hint);
+
+  try { startBtn.focus(); } catch (ignore_focus) {}
+}
+
+function henStartJailbreak() {
+  if (HEN_UI.running) return;
+  HEN_UI.running = true;
+  if (HEN_UI.startBtn) {
+    HEN_UI.startBtn.disabled = true;
+    HEN_UI.startBtn.textContent = 'Jailbreak läuft ...';
+  }
+  henUiStatus('Jailbreak läuft — User\'s Guide offen lassen, bitte warten ...', 'busy');
+  if (HEN_UI.progress) HEN_UI.progress.className = 'on';
+  Promise.resolve()
+    .then(function () { return main(); })
+    .then(function (result) {
+      HEN_UI.running = false;
+      if (globalThis.PS5_PROBE_SUCCESS === true) {
+        return;
+      }
+      if (HEN_UI.progress) HEN_UI.progress.className = '';
+      if (HEN_UI.startBtn) {
+        HEN_UI.startBtn.disabled = true;
+        HEN_UI.startBtn.textContent = 'Jailbreak fehlgeschlagen';
+      }
+      const verdict = result && result.verdict ? String(result.verdict) : 'unbekannt';
+      henUiStatus('Jailbreak fehlgeschlagen (' + verdict.slice(0, 80) + ') — User\'s Guide mit CIRCLE schließen, kurz warten, dann mit CROSS neu öffnen.', 'err');
+    })
+    .catch(function (error) {
+      HEN_UI.running = false;
+      if (HEN_UI.progress) HEN_UI.progress.className = '';
+      if (HEN_UI.startBtn) {
+        HEN_UI.startBtn.disabled = true;
+        HEN_UI.startBtn.textContent = 'Jailbreak fehlgeschlagen';
+      }
+      henUiStatus('Jailbreak-Fehler: ' + String((error && error.message) || error).slice(0, 140), 'err');
+      try { logger.error((error && error.stack) || error); } catch (ignore_log) {}
+    });
+}
+
+function henUiBuild(info) {
+  const root = henUiEnsureRoot();
+  henUiClearRoot();
 
   const brand = document.createElement('div');
   brand.className = 'hen-brand';
@@ -280,23 +385,14 @@ function henUiBuild(info) {
   hint.textContent = 'Nach dem Laden ggf. mit CIRCLE zur Home-Zentrale zurückgehen.';
   root.appendChild(hint);
 
-  document.body.appendChild(root);
-  HEN_UI.root = root;
   HEN_UI.info = info || {};
-
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.id = 'hen-console-toggle';
-  toggle.textContent = 'Konsole';
-  toggle.addEventListener('click', henUiToggleConsole);
-  document.body.appendChild(toggle);
-  HEN_UI.toggle = toggle;
-
   try { HEN_UI.cards.aniketos.focus(); } catch (ignore_focus) {}
 }
 
 function henUiShow(info) {
   henUiBuild(info);
+  if (HEN_UI.root) HEN_UI.root.style.display = 'flex';
+  if (HEN_UI.toggle) HEN_UI.toggle.textContent = 'Konsole';
   const pid = info && info.pid !== undefined ? ' (PID ' + info.pid + ')' : '';
   henUiStatus('Jailbreak erfolgreich' + pid + ' — HEN auswählen und laden.', 'ok');
   const con = document.getElementById('console');
@@ -549,4 +645,5 @@ function henUiLoad(provider) {
 
 globalThis.henUiShow = henUiShow;
 
-main().catch((error) => logger.error((error && error.stack) || error));
+// Show the launcher start screen; the exploit only starts on the Jailbreak click.
+henUiInitStart();
