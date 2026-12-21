@@ -256,13 +256,17 @@ def hen_push_aniketos(ip):
         hen_set("failed", "daemon-Push fehlgeschlagen: %s" % exc, "aniketos")
         return
     try:
-        got = hen_wait_event(toolbox, 90, daemon)
+        # The daemon injects into SceShellUI only while the Home screen is
+        # active. Leaving User's Guide open here makes the injection fail and
+        # can crash ShellUI, so tell the user to back out immediately.
+        hen_set("booting", "AniketosHEN startet — bitte JETZT mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen und dort bleiben, bis die Toolbox erscheint.", "aniketos")
+        got = hen_wait_event(toolbox, 120, daemon)
         if not got:
             # Never send util unless the daemon actually reported Toolbox online.
             # Sending it after a failed ShellUI injection can crash the console.
-            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online (ShellUI-Injection fehlgeschlagen). Bitte PS5 neu starten und erneut versuchen.", "aniketos")
+            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online. Bitte auf dem Home-Screen bleiben (User's Guide geschlossen); falls es weiterhin scheitert, PS5 neu starten.", "aniketos")
             return
-        hen_set("booting", "Toolbox online — starte util ...", "aniketos")
+        hen_set("booting", "Toolbox online — starte util ... (auf dem Home-Screen bleiben)", "aniketos")
         time.sleep(2.0)
         attached = threading.Event()
         util = HenStreamer(ip, util_path, "util", {

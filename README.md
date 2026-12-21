@@ -285,8 +285,13 @@ On the console:
    does **not** run automatically on page load; wait for the status message
    and keep User's Guide open.
 4. On success the page switches to the HEN chooser. Select **AniketosHEN
-   laden** and wait until the status reports **live** (Toolbox online, ShellUI
-   attached). Then back out to the Home screen (Circle / PS → Home).
+   laden**, then **immediately back out to the Home screen** with **Circle /
+   PS → Home** and stay there. AniketosHEN's daemon injects the Toolbox into
+   SceShellUI only while the Home screen is active; leaving User's Guide open
+   on the status page makes the injection fail and can crash SceShellUI.
+   `host.py` pushes daemon + util in the background; watch the `[HEN]` lines in
+   the host terminal (or reopen User's Guide later to see the status) until
+   `live`. The Toolbox / overlay appears on the Home screen.
 5. **After a PS5 reboot, wait about 2 minutes** until the Home screen and
    SceShellUI have fully settled before opening User's Guide and loading
    AniketosHEN. Loading it too early can crash SceShellUI; `host.py` detects a
@@ -527,12 +532,16 @@ Everything goes to the console of the Python process:
 - **Jailbreak button does nothing / page never starts the exploit.** The page
   intentionally waits for the **Jailbreak** click. If the button is disabled
   after a failure, close User's Guide with Circle and reopen it with Cross.
-- **PS5 crashes when loading AniketosHEN.** Two common causes: loading it
-  during the first ~2 minutes after a cold boot (SceShellUI not ready yet), or
-  loading it on top of another HEN such as nexHEN. Reboot the PS5, wait about
-  2 minutes at the Home screen, then run Jailbreak and load AniketosHEN.
-  `host.py` blocks pushes during a detected post-boot settle window and refuses
-  conflicting HEN states; wait for the status message and retry.
+- **PS5 crashes when loading AniketosHEN.** The most common cause is staying
+  inside User's Guide after clicking **AniketosHEN laden**: the daemon must
+  inject into SceShellUI while the **Home screen** is active. After the click,
+  immediately press **Circle / PS → Home** and stay on the Home screen. Other
+  causes: loading it during the first ~2 minutes after a cold boot (SceShellUI
+  not ready yet), or loading it on top of another HEN such as nexHEN. Reboot
+  the PS5, wait about 2 minutes at the Home screen, run Jailbreak, click
+  AniketosHEN laden and back out to Home immediately. `host.py` blocks pushes
+  during a detected post-boot settle window, refuses conflicting HEN states,
+  and never sends util unless the daemon reports `Toolbox online`.
 - **HEN status stuck on `stalled` / `failed`.** Check the `[HEN]` lines in the
   `host.py` terminal and the PS5 ports: AniketosHEN live means `9048` + `5055`
   open, nexHEN means `2121` / `3232`. If only `9048` is open, reboot the PS5

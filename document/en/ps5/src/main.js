@@ -384,9 +384,14 @@ function henUiBuild(info) {
   root.appendChild(status);
   HEN_UI.status = status;
 
+  const warn = document.createElement('div');
+  warn.className = 'hen-warn';
+  warn.textContent = 'Wichtig: Nach dem Klick auf AniketosHEN sofort mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen und dort bleiben — erst auf dem Home-Screen injiziert AniketosHEN die Toolbox.';
+  root.appendChild(warn);
+
   const hint = document.createElement('div');
   hint.className = 'hen-hint';
-  hint.textContent = 'Nach dem Laden ggf. mit CIRCLE zur Home-Zentrale zurückgehen.';
+  hint.textContent = 'Der Exploit läuft nur einmal pro User\'s Guide-Sitzung; HEN kann danach beliebig oft neu geladen werden.';
   root.appendChild(hint);
 
   HEN_UI.info = info || {};
@@ -451,7 +456,7 @@ function henUiPollHost(provider) {
 
 function henUiHostPush(provider) {
   const label = (HEN_META[provider] && HEN_META[provider].name) || provider;
-  henUiStatus('Fordere ' + label + ' vom Host an ...', 'busy');
+  henUiStatus('Fordere ' + label + ' vom Host an — danach sofort mit CIRCLE / PS → Home zurückgehen!', 'busy');
   try {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/beacon/HEN_LOAD', true);
