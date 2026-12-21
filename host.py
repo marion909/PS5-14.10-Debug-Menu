@@ -45,6 +45,9 @@ HEN_STATE = {
 }
 HEN_RUNNING = False
 PS5_OVERRIDE = os.environ.get("PS5_IP", "")
+HEN_LEAVE_SILENCE = 2.0
+PAGE_LOCK = threading.Lock()
+PAGE_PRESENCE = {"ts": 0.0, "armed": False}
 
 # After a cold PS5 boot, SceShellUI needs roughly two minutes before
 # AniketosHEN's toolbox injection is safe; injecting earlier can crash the
@@ -335,7 +338,12 @@ def hen_push_nexhen(ip):
         stream.close()
 
 
-def start_hen_load(provider, ip, force=False):
+def hen_page_here():
+    with PAGE_LOCK:
+        PAGE_PRESENCE["ts"] = time.time()
+
+
+def start_hen_load(provider, ip, force=False, wait_leave=False):
     global HEN_RUNNING
     if provider not in HEN_PROVIDERS:
         hen_set("failed", "Unbekannter HEN-Anbieter: %s" % provider)
@@ -352,14 +360,37 @@ def start_hen_load(provider, ip, force=False):
         HEN_RUNNING = True
         HEN_STATE["state"] = "waiting"
         HEN_STATE["provider"] = provider
-        HEN_STATE["message"] = "HEN-Anforderung erhalten ..."
+        HEN_STATE["message"] = (
+            "Jetzt mit CIRCLE / PS → Home zurückgehen — HEN startet automatisch, sobald der Guide verlassen ist." if wait_leave
+            else "HEN-Anforderung erhalten ..."
+        )
         HEN_STATE["updated"] = time.time()
+    if wait_leave:
+        with PAGE_LOCK:
+            PAGE_PRESENCE["armed"] = True
+            PAGE_PRESENCE["ts"] = time.time()
     target = PS5_OVERRIDE or ip
-    print("[HEN] request provider=%s ip=%s force=%s" % (provider, target, force), flush=True)
+    print("[HEN] request provider=%s ip=%s force=%s wait_leave=%s" % (
+        provider, target, force, wait_leave), flush=True)
 
     def worker():
         global HEN_RUNNING
         try:
+            if wait_leave:
+                deadline = time.time() + 180
+                while time.time() < deadline:
+                    with PAGE_LOCK:
+                        last = PAGE_PRESENCE["ts"]
+                    if time.time() - last >= HEN_LEAVE_SILENCE:
+                        break
+                    time.sleep(0.1)
+                with PAGE_LOCK:
+                    PAGE_PRESENCE["armed"] = False
+                if time.time() >= deadline:
+                    hen_set("failed", "User's Guide wurde nicht verlassen — bitte nach dem Klick mit CIRCLE / PS → Home zurückgehen.", provider)
+                    return
+                print("[HEN] User's Guide left — starting %s push" % provider, flush=True)
+                hen_set("waiting", "User's Guide verlassen — starte %s ..." % HEN_PROVIDERS[provider]["label"], provider)
             if provider == "aniketos":
                 hen_push_aniketos(target)
             elif provider == "nexhen":
@@ -440,7 +471,13 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
         print("[LOG] beacon %s %s" % (tag, data), flush=True)
         self.send_response(204)
         self.end_headers()
-        if tag == "HEN_LOAD":
+        if tag == "HEN_ARM":
+            fields = dict(re.findall(r"([A-Za-z0-9_]+)=([^&|]*)", data))
+            provider = fields.get("hen") or fields.get("provider") or "aniketos"
+            start_hen_load(provider, self.client_address[0], force=True, wait_leave=True)
+        elif tag == "HEN_HERE":
+            hen_page_here()
+        elif tag == "HEN_LOAD":
             fields = dict(re.findall(r"([A-Za-z0-9_]+)=([^&|]*)", data))
             provider = fields.get("hen") or fields.get("provider") or "aniketos"
             force = fields.get("force") == "1"

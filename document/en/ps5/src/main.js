@@ -147,6 +147,8 @@ const HEN_UI = {
   busy: false,
   running: false,
   info: null,
+  hbTimer: null,
+  hbHooked: false,
 };
 
 const HEN_META = {
@@ -191,7 +193,15 @@ function henUiSetBusy(busy) {
   if (HEN_UI.progress) HEN_UI.progress.className = HEN_UI.busy ? 'on' : '';
 }
 
+function henUiStopHeartbeat() {
+  if (HEN_UI.hbTimer) {
+    clearInterval(HEN_UI.hbTimer);
+    HEN_UI.hbTimer = null;
+  }
+}
+
 function henUiDone(message) {
+  henUiStopHeartbeat();
   henUiSetBusy(false);
   henUiStatus(message || 'HEN ist bereit. Viel Spaß!', 'ok');
   const ids = Object.keys(HEN_UI.cards);
@@ -203,6 +213,7 @@ function henUiDone(message) {
 }
 
 function henUiFail(message) {
+  henUiStopHeartbeat();
   henUiSetBusy(false);
   henUiStatus(message || 'HEN konnte nicht geladen werden. Erneut versuchen?', 'err');
 }
@@ -389,7 +400,7 @@ function henUiBuild(info) {
 
   const warn = document.createElement('div');
   warn.className = 'hen-warn';
-  warn.textContent = 'Empfohlen: Nach dem Klick auf AniketosHEN mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen — dort erscheint die Toolbox. Nach einem PS5-Neustart bitte warten, bis der Home-Screen vollständig geladen ist.';
+  warn.textContent = 'Nach dem Klick auf AniketosHEN mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen: Sobald du den Guide verlassen hast, wird der HEN automatisch geladen und die Toolbox erscheint.';
   root.appendChild(warn);
 
   const hint = document.createElement('div');
@@ -457,14 +468,40 @@ function henUiPollHost(provider) {
   setTimeout(poll, 400);
 }
 
-function henUiHostPush(provider) {
-  const label = (HEN_META[provider] && HEN_META[provider].name) || provider;
-  henUiStatus('Fordere ' + label + ' vom Host an — danach sofort mit CIRCLE / PS → Home zurückgehen!', 'busy');
+function henUiBeacon(tag, data) {
   try {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/beacon/HEN_LOAD', true);
+    xhr.open('POST', '/beacon/' + tag, true);
     xhr.setRequestHeader('Content-Type', 'text/plain');
-    xhr.onload = function () { henUiPollHost(provider); };
+    xhr.timeout = 2500;
+    xhr.send(data);
+  } catch (ignore_beacon) {}
+}
+
+function henUiHostPush(provider) {
+  const label = (HEN_META[provider] && HEN_META[provider].name) || provider;
+  henUiStatus('AniketosHEN wird vorbereitet — JETZT mit CIRCLE / PS → Home zur Home-Zentrale zurückgehen. Sobald du den Guide verlassen hast, startet AniketosHEN automatisch.', 'busy');
+  try {
+    if (!HEN_UI.hbHooked) {
+      HEN_UI.hbHooked = true;
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden' || document.hidden) henUiStopHeartbeat();
+      });
+      globalThis.addEventListener('pagehide', henUiStopHeartbeat);
+    }
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/beacon/HEN_ARM', true);
+    xhr.setRequestHeader('Content-Type', 'text/plain');
+    xhr.onload = function () {
+      // Heartbeat while the guide stays open; as soon as the page is closed or
+      // hidden the host sees silence and pushes HEN automatically.
+      henUiStopHeartbeat();
+      HEN_UI.hbTimer = setInterval(function () {
+        henUiBeacon('HEN_HERE', 'hen=' + encodeURIComponent(provider) + '&t=' + Date.now());
+      }, 400);
+      henUiBeacon('HEN_HERE', 'hen=' + encodeURIComponent(provider) + '&t=' + Date.now());
+      henUiPollHost(provider);
+    };
     xhr.onerror = function () {
       henUiFail('Host nicht erreichbar — ' + label + ' konnte nicht angefordert werden.');
     };

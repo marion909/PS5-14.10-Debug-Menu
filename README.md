@@ -285,10 +285,12 @@ On the console:
    does **not** run automatically on page load; wait for the status message
    and keep User's Guide open.
 4. On success the page switches to the HEN chooser. Select **AniketosHEN
-   laden**; we recommend backing out to the Home screen with **Circle /
-   PS → Home** and staying there while `host.py` pushes daemon + util in the
-   background (watch the `[HEN]` lines in the host terminal). The Toolbox /
-   overlay appears on the Home screen once the status reaches `live`.
+   laden**, then back out to the Home screen with **Circle / PS → Home**. The
+   page arms the host (`POST /beacon/HEN_ARM`) and sends a short heartbeat while
+   it stays open; as soon as the guide is closed/hidden the heartbeat stops and
+   `host.py` automatically pushes daemon + util in the background. No extra
+   click or waiting in the guide is needed — watch the `[HEN]` lines in the
+   host terminal. The Toolbox / overlay appears on the Home screen.
 5. **After a PS5 reboot or crash**, wait until the Home screen is fully loaded
    before opening User's Guide. The HEN chooser is now built only after the
    exploit stage has fully torn down (fixing a regression where DOM work during
@@ -530,14 +532,15 @@ Everything goes to the console of the Python process:
 - **Jailbreak button does nothing / page never starts the exploit.** The page
   intentionally waits for the **Jailbreak** click. If the button is disabled
   after a failure, close User's Guide with Circle and reopen it with Cross.
-- **PS5 crashes when loading AniketosHEN.** Never load it on top of another
-  HEN such as nexHEN, and make sure the Home screen is fully loaded after a
-  reboot. The HEN chooser now gets built only after the exploit stage has torn
-  down completely; previously DOM work during the final exploit round could
-  disturb the takeover and break SceShellUI toolbox injection later. `host.py`
-  refuses conflicting HEN states and never sends util unless the daemon reports
-  `Toolbox online`; backing out to Home after clicking AniketosHEN laden is
-  recommended.
+- **PS5 crashes when loading AniketosHEN.** Staying inside User's Guide after
+  clicking **AniketosHEN laden** makes the toolbox injection fail and can
+  crash SceShellUI. The current flow waits until the guide is left: click
+  AniketosHEN laden, then press **Circle / PS → Home** — the host detects that
+  the page heartbeat stopped and pushes AniketosHEN automatically. Also never
+  load it on top of another HEN such as nexHEN, and make sure the Home screen is
+  fully loaded after a reboot. The HEN chooser is built only after the exploit
+  stage has torn down completely; `host.py` refuses conflicting HEN states and
+  never sends util unless the daemon reports `Toolbox online`.
 - **HEN status stuck on `stalled` / `failed`.** Check the `[HEN]` lines in the
   `host.py` terminal and the PS5 ports: AniketosHEN live means `9048` + `5055`
   open, nexHEN means `2121` / `3232`. If only `9048` is open, reboot the PS5
