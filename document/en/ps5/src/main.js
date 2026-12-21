@@ -158,9 +158,10 @@ const HEN_META = {
   },
   nexhen: {
     name: 'nexHEN',
-    tag: 'v1.10',
+    tag: 'Deaktiviert',
     desc: 'Toolbox, Home-Ordner, Overlay, Plugins, PKG-Installer, FTP und Web-Server.',
-    cta: 'nexHEN laden',
+    cta: 'Nicht verfügbar',
+    disabled: true,
   },
 };
 
@@ -182,9 +183,10 @@ function henUiSetBusy(busy) {
   for (let i = 0; i < ids.length; i++) {
     const id = ids[i];
     const card = HEN_UI.cards[id];
-    card.disabled = HEN_UI.busy;
+    const meta = HEN_META[id];
+    card.disabled = HEN_UI.busy || meta.disabled === true;
     const cta = card.querySelector('.hen-cta');
-    if (cta) cta.textContent = HEN_UI.busy ? 'Bitte warten ...' : HEN_META[id].cta;
+    if (cta) cta.textContent = meta.disabled === true ? meta.cta : (HEN_UI.busy ? 'Bitte warten ...' : meta.cta);
   }
   if (HEN_UI.progress) HEN_UI.progress.className = HEN_UI.busy ? 'on' : '';
 }
@@ -194,8 +196,9 @@ function henUiDone(message) {
   henUiStatus(message || 'HEN ist bereit. Viel Spaß!', 'ok');
   const ids = Object.keys(HEN_UI.cards);
   for (let i = 0; i < ids.length; i++) {
-    const cta = HEN_UI.cards[ids[i]].querySelector('.hen-cta');
-    if (cta) cta.textContent = 'Erneut laden';
+    const id = ids[i];
+    const cta = HEN_UI.cards[id].querySelector('.hen-cta');
+    if (cta) cta.textContent = HEN_META[id].disabled === true ? HEN_META[id].cta : 'Erneut laden';
   }
 }
 
@@ -340,8 +343,9 @@ function henUiBuild(info) {
     const meta = HEN_META[id];
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'hen-card';
+    card.className = 'hen-card' + (meta.disabled === true ? ' hen-disabled' : '');
     card.setAttribute('data-hen', id);
+    card.disabled = meta.disabled === true;
     if (i === 0) card.autofocus = true;
 
     const tag = document.createElement('span');
@@ -364,7 +368,7 @@ function henUiBuild(info) {
     cta.textContent = meta.cta;
     card.appendChild(cta);
 
-    card.addEventListener('click', function () { henUiLoad(id); });
+    if (meta.disabled !== true) card.addEventListener('click', function () { henUiLoad(id); });
     HEN_UI.cards[id] = card;
     cards.appendChild(card);
   }
@@ -631,7 +635,7 @@ function henUiPullNexhen(prov) {
 
 function henUiLoad(provider) {
   if (HEN_UI.busy) return;
-  if (!HEN_META[provider]) return;
+  if (!HEN_META[provider] || HEN_META[provider].disabled === true) return;
   henUiSetBusy(true);
   const providers = globalThis.HEN_PROVIDERS;
   const prov = providers && providers[provider] ? providers[provider] : null;
