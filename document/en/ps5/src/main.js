@@ -496,10 +496,13 @@ function henUiHostPush(provider) {
       // Heartbeat while the guide stays open; as soon as the page is closed or
       // hidden the host sees silence and pushes HEN automatically.
       henUiStopHeartbeat();
-      HEN_UI.hbTimer = setInterval(function () {
+      const hidden = document.visibilityState === 'hidden' || document.hidden === true;
+      if (!hidden) {
+        HEN_UI.hbTimer = setInterval(function () {
+          henUiBeacon('HEN_HERE', 'hen=' + encodeURIComponent(provider) + '&t=' + Date.now());
+        }, 400);
         henUiBeacon('HEN_HERE', 'hen=' + encodeURIComponent(provider) + '&t=' + Date.now());
-      }, 400);
-      henUiBeacon('HEN_HERE', 'hen=' + encodeURIComponent(provider) + '&t=' + Date.now());
+      }
       henUiPollHost(provider);
     };
     xhr.onerror = function () {
