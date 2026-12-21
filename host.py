@@ -526,6 +526,13 @@ def main():
     global PS5_OVERRIDE
     PS5_OVERRIDE = args.ps5 or PS5_OVERRIDE
     start_ps5_monitor(PS5_OVERRIDE)
+    # We may have started while the PS5 was already back from a reboot; be
+    # conservative and assume the boot settle window starts with host start.
+    with BOOT_LOCK:
+        if not BOOT_STATE["known"]:
+            BOOT_STATE["known"] = True
+            BOOT_STATE["online_since"] = time.time()
+            print("[HEN] initial boot-settle window: %d s" % int(MIN_HEN_UPTIME), flush=True)
 
     try:
         port = int(args.port)

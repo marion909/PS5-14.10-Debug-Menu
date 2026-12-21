@@ -290,7 +290,8 @@ On the console:
 5. **After a PS5 reboot, wait about 2 minutes** until the Home screen and
    SceShellUI have fully settled before opening User's Guide and loading
    AniketosHEN. Loading it too early can crash SceShellUI; `host.py` detects a
-   reboot and temporarily blocks the HEN push with a countdown message.
+   reboot (and also applies a conservative 110 s settle window after its own
+   start) and temporarily blocks the HEN push with a countdown message.
 6. Never load AniketosHEN on top of another running HEN (e.g. nexHEN). If
    another HEN was loaded, reboot the PS5 first; `host.py` refuses conflicting
    loads when it sees the other HEN's ports.
