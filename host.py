@@ -46,6 +46,73 @@ HEN_STATE = {
 HEN_RUNNING = False
 PS5_OVERRIDE = os.environ.get("PS5_IP", "")
 
+# After a cold PS5 boot, SceShellUI needs roughly two minutes before
+# AniketosHEN's toolbox injection is safe; injecting earlier can crash the
+# console. Track PS5 offline->online transitions with a lightweight ping
+# monitor and block HEN pushes during that settle window.
+MIN_HEN_UPTIME = 110.0
+BOOT_LOCK = threading.Lock()
+BOOT_STATE = {
+    "known": False,       # true once we observed an offline -> online transition
+    "online_since": 0.0,  # wall clock when the PS5 came back online
+    "seen_offline": False,
+    "fails": 0,
+}
+PS5_MONITOR_STARTED = False
+
+
+def ps5_ping_once(ip):
+    ping = "/sbin/ping" if os.path.exists("/sbin/ping") else "ping"
+    try:
+        result = subprocess.run([ping, "-c", "1", "-W", "1200", ip],
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL,
+                                timeout=2.0)
+        return result.returncode == 0
+    except Exception:
+        return False
+
+
+def ps5_boot_monitor(ip):
+    while True:
+        ok = ps5_ping_once(ip)
+        now = time.time()
+        with BOOT_LOCK:
+            if ok:
+                if BOOT_STATE["seen_offline"]:
+                    BOOT_STATE["online_since"] = now
+                    BOOT_STATE["known"] = True
+                    BOOT_STATE["seen_offline"] = False
+                    BOOT_STATE["fails"] = 0
+                    print("[HEN] PS5 %s wieder online — Boot-Settle-Fenster gestartet" % ip, flush=True)
+                else:
+                    BOOT_STATE["fails"] = 0
+            else:
+                BOOT_STATE["fails"] += 1
+                if BOOT_STATE["fails"] >= 2 and not BOOT_STATE["seen_offline"]:
+                    BOOT_STATE["seen_offline"] = True
+                    print("[HEN] PS5 %s offline (Neustart?)" % ip, flush=True)
+        time.sleep(2.5)
+
+
+def start_ps5_monitor(ip):
+    global PS5_MONITOR_STARTED
+    if not ip or PS5_MONITOR_STARTED:
+        return
+    PS5_MONITOR_STARTED = True
+    threading.Thread(target=ps5_boot_monitor, args=(ip,),
+                     name="ps5-boot-monitor", daemon=True).start()
+
+
+def hen_boot_block_seconds():
+    """Return remaining settle seconds if the PS5 just rebooted, else 0."""
+    with BOOT_LOCK:
+        if not BOOT_STATE["known"]:
+            return 0.0
+        age = time.time() - BOOT_STATE["online_since"]
+        remaining = MIN_HEN_UPTIME - age
+        return remaining if remaining > 0 else 0.0
+
 
 def hen_set(state, message, provider=None):
     with HEN_LOCK:
@@ -269,6 +336,11 @@ def start_hen_load(provider, ip, force=False):
     if provider not in HEN_PROVIDERS:
         hen_set("failed", "Unbekannter HEN-Anbieter: %s" % provider)
         return
+    remaining = hen_boot_block_seconds()
+    if remaining > 0:
+        wait_s = int(remaining) + 1
+        hen_set("failed", "PS5 ist gerade erst gebootet. Bitte noch %d s warten (SceShellUI braucht ca. 2 Minuten), dann AniketosHEN erneut laden — sonst droht ein Crash." % wait_s, provider)
+        return
     with HEN_LOCK:
         if HEN_RUNNING:
             print("[HEN] push already running; ignoring %s request" % provider, flush=True)
@@ -453,6 +525,7 @@ def main():
 
     global PS5_OVERRIDE
     PS5_OVERRIDE = args.ps5 or PS5_OVERRIDE
+    start_ps5_monitor(PS5_OVERRIDE)
 
     try:
         port = int(args.port)

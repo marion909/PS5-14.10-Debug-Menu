@@ -279,7 +279,7 @@ function henUiInitStart() {
 
   const hint = document.createElement('div');
   hint.className = 'hen-hint';
-  hint.textContent = 'Bei einem Fehlversuch: User\'s Guide mit CIRCLE schließen und mit CROSS neu öffnen.';
+  hint.textContent = 'Bei einem Fehlversuch: User\'s Guide mit CIRCLE schließen und mit CROSS neu öffnen. Nach PS5-Neustart ca. 2 Minuten warten.';
   root.appendChild(hint);
 
   try { startBtn.focus(); } catch (ignore_focus) {}
