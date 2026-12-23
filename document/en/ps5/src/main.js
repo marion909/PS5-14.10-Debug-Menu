@@ -155,7 +155,7 @@ const HEN_META = {
   aniketos: {
     name: 'AniketosHEN',
     tag: 'Empfohlen',
-    desc: 'Toolbox, ShellUI-Overlay mit FPS/Hardware-Anzeige, Plugins und Debug-Settings.',
+    desc: 'Lädt zuerst kstuff-ng, dann AniketosHEN: Toolbox, ShellUI-Overlay mit FPS/Hardware-Anzeige, Plugins und Debug-Settings.',
     cta: 'AniketosHEN laden',
   },
   nexhen: {
@@ -517,6 +517,7 @@ function henUiHostPush(provider) {
 function henUiPullAniketos(prov) {
   const url = prov.daemon || prov.url || '';
   const utilUrl = prov.util || '';
+  const kstuffUrl = prov.kstuff || '';
   if (!url) { henUiFail('Keine AniketosHEN-URL auf dem Host hinterlegt.'); return; }
   const base = 'http://127.0.0.1:9021/?uri=';
   let tries = 0;
@@ -618,7 +619,45 @@ function henUiPullAniketos(prov) {
     }
   }
 
-  setTimeout(startDaemon, 1000);
+  if (kstuffUrl) {
+    let kstuffXhr = null;
+    let kstuffStarted = false;
+    henUiStatus('AniketosHEN: lade kstuff-ng als ersten Payload ...', 'busy');
+    try {
+      kstuffXhr = new XMLHttpRequest();
+      kstuffXhr.open('GET', base + encodeURIComponent(kstuffUrl) + '&t=' + Date.now(), true);
+      kstuffXhr.timeout = 0;
+      kstuffXhr.onload = function () {
+        const t = String(kstuffXhr.responseText || '');
+        henUiReport('HEN_PULL', 'hen=aniketos|stage=kstuff|status=' + kstuffXhr.status + '|len=' + t.length);
+        if (kstuffXhr.status < 200 || kstuffXhr.status >= 300) {
+          henUiFail('kstuff-Pull fehlgeschlagen (HTTP ' + kstuffXhr.status + ').');
+          return;
+        }
+        if (!kstuffStarted) {
+          kstuffStarted = true;
+          setTimeout(startDaemon, 1000);
+        }
+      };
+      kstuffXhr.onerror = function () {
+        henUiReport('HEN_PULL', 'hen=aniketos|stage=kstuff|status=error');
+        if (!kstuffStarted) henUiFail('kstuff konnte nicht über socksrv geladen werden. Erneut versuchen?');
+      };
+      kstuffXhr.send();
+      HEN_UI.kstuffXhr = kstuffXhr;
+      setTimeout(function () {
+        if (!kstuffStarted && !utilDone) {
+          kstuffStarted = true;
+          henUiStatus('AniketosHEN: kstuff geladen — starte daemon ...', 'busy');
+          startDaemon();
+        }
+      }, 12000);
+    } catch (e) {
+      setTimeout(startDaemon, 12000);
+    }
+  } else {
+    setTimeout(startDaemon, 1000);
+  }
 }
 
 function henUiPullNexhen(prov) {

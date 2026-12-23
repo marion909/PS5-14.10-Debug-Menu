@@ -30,9 +30,10 @@ delivery after you leave the guide.
   stock `elfldr-v0.28` / `socksrv` and leaves **TCP 9021** open.
 - **Launcher UI:** starts on a **Jailbreak** screen; the exploit only runs when
   you press the button. After success it switches to the HEN chooser.
-- **HEN chooser:** loads **AniketosHEN** (`daemon_1400.elf` + `util_1400.elf`)
-  over TCP 9021, two-stage, with `Toolbox online` / `ShellUI attached` checks.
-  **nexHEN** is listed but disabled.
+- **HEN chooser:** loads **kstuff-ng** (`kstuff_14-23_felix.elf`) as the first
+  payload, waits a 12 s settle window, then loads **AniketosHEN**
+  (`daemon_1400.elf` + `util_1400.elf`) over TCP 9021 with `Toolbox online` /
+  `ShellUI attached` checks. **nexHEN** is listed but disabled.
 - **Automatic HEN push:** after clicking AniketosHEN, back out to the Home
   screen; the host detects that User's Guide was left and pushes the daemon and
   util by itself.
@@ -93,9 +94,10 @@ elevation and allow Python through the firewall.
    laden**.
 5. **Immediately back out to the Home screen** with **Circle** or
    **PS → Home**. The page stops its heartbeat when the guide is closed/hidden;
-   after ~2 seconds `host.py` automatically pushes the AniketosHEN daemon, waits
-   for `Toolbox online` / `StartUp thread`, then sends util and waits for
-   `ShellUI attached`.
+   after ~2 seconds `host.py` automatically pushes **kstuff-ng as the first
+   payload**, waits a 12 s settle window, then sends the AniketosHEN daemon,
+   waits for `Toolbox online` / `StartUp thread`, and finally sends util and
+   waits for `ShellUI attached`.
 6. Stay on the Home screen until the **★AniketosHEN Toolbox / overlay** appears
    (watch the `[HEN]` lines in the host terminal; the page status reaches
    `live`). Ports `9048` (daemon) and `5055` (util API) should be open.
@@ -125,17 +127,22 @@ elevation and allow Python through the firewall.
 
 | Provider | Status | Files |
 |---|---|---|
-| **AniketosHEN** | Active, tested | `artifacts/aniketoshen-1400/daemon_1400.elf`, `util_1400.elf` |
+| **AniketosHEN** | Active, tested | `artifacts/kstuff/kstuff_14-23_felix.elf` (first), `artifacts/aniketoshen-1400/daemon_1400.elf`, `util_1400.elf` |
 | **nexHEN v1.10** | Included, **disabled in UI** | `artifacts/nexhen/nexHEN-PS5.elf` |
 
 Checksums (SHA-256):
 
 ```text
+50b455d9ed0506b7f87fb4c1d25994fc63cf21d9c2ff9d130d3e7a4db22e9903  kstuff_14-23_felix.elf
 fba300dc6120e0e1b7f0ef5f5e69c5675e05301efda7d7843fcc6b10c2b64e98  daemon_1400.elf
 7c74461ffccef0032afa1f02dfbac4b8d365914edfa5c775055e4362c9371866  util_1400.elf
 7ca88ac3bb30e45476188df820c33b652bb245baf06f8c910ea5a714c26e131b  nexHEN-PS5.elf
 ```
 
+kstuff-ng is sent first and stays resident; it logs via klog (no stdout), so
+`host.py` keeps its TCP 9021 connection open, waits `PS5_KSTUFF_SETTLE`
+(default 12 s) and only then pushes AniketosHEN. See
+`artifacts/kstuff/README.md` for the upstream source and GPL-3.0 notice.
 AniketosHEN is a locally rebuilt 14.x port (see
 `artifacts/aniketoshen-1400/BUILD_INFO.md` and `ANIKETOSHEN_14.00.md`).
 nexHEN is GPL-3.0 software from `ItsJokerZz/nexHEN`; see
@@ -188,8 +195,9 @@ test steps.
   during toolbox injection, or another HEN (nexHEN) was active, or the Home
   screen was not fully loaded after a reboot. Reboot, open User's Guide, run
   Jailbreak, click AniketosHEN laden and **leave the guide immediately**.
-- **HEN status `stalled` / `failed`.** Check the `[HEN]` lines in the host
-  terminal and the status JSON:
+- **HEN status `stalled` / `failed`.** If `kstuff` closed its ELF-loader
+  connection early, `host.py` aborts before AniketosHEN; reboot the PS5 and
+  retry. Check the `[HEN]` lines in the host terminal and the status JSON:
 
   ```sh
   curl -sk https://<HOST_IP>/hen/status
@@ -212,6 +220,7 @@ document/en/ps5/
   src/poc/payload.probe757.js    14.00 probe
   src/poc/payload.probe1410.js   14.10 probe
   src/firmware/                  offsets + calibration for 13.60 / 14.00 / 14.10
+artifacts/kstuff/                kstuff_14-23_felix.elf + SHA256 + source/license note
 artifacts/aniketoshen-1400/      rebuilt daemon_1400.elf, util_1400.elf, patch, BUILD_INFO
 artifacts/nexhen/                nexHEN v1.10 ELF + SHA256 + license note (disabled in UI)
 Tester/server.py                 public DNS/HTTPS/HTTP tester server (browser pull)
@@ -241,6 +250,9 @@ Deep-dive documents: [14.10-DEBUG-MENU.md](14.10-DEBUG-MENU.md),
   Andriushka.exe (`negus_fire`) for the HEN stack ported/rebuilt for 14.x.
 - **[ItsJokerZz / nexHEN](https://github.com/ItsJokerZz/nexHEN)** — nexHEN
   payload (GPL-3.0; optional/disabled here).
+- **[Fenix46 / kstuff-ng-14.23](https://github.com/Fenix46/kstuff-ng-14.23)** and
+  **[EchoStretch / kstuff-ng](https://github.com/EchoStretch/kstuff-ng)** —
+  kstuff-ng payload loaded before AniketosHEN (GPL-3.0).
 - OnionHEN, etaHEN (LightningMods), GoldHEN (SiSTR0), kstuff-lite
   (EchoStretch/sleirsgoevy), NineS (buzzer-re), libhijacker (astrelsky) and
   the other upstream projects listed in `ANIKETOSHEN_14.00.md`.

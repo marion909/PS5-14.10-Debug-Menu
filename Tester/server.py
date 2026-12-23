@@ -43,12 +43,14 @@ LOG_DIR = TESTER_DIR / "logs"
 BOOTSTRAP_PATH = "/hen/bootstrapper.elf"
 ANIKETOS_DAEMON = ROOT / "artifacts" / "aniketoshen-1400" / "daemon_1400.elf"
 ANIKETOS_UTIL = ROOT / "artifacts" / "aniketoshen-1400" / "util_1400.elf"
+KSTUFF_ELF = ROOT / "artifacts" / "kstuff" / "kstuff_14-23_felix.elf"
 NEXHEN_ELF = ROOT / "artifacts" / "nexhen" / "nexHEN-PS5.elf"
 HEN_FILES = {
     "/hen/daemon_1400.elf": ANIKETOS_DAEMON,
     "/hen/util_1400.elf": ANIKETOS_UTIL,
     "/hen/aniketos/daemon_1400.elf": ANIKETOS_DAEMON,
     "/hen/aniketos/util_1400.elf": ANIKETOS_UTIL,
+    "/hen/kstuff/kstuff_14-23_felix.elf": KSTUFF_ELF,
     "/hen/nexhen/nexHEN-PS5.elf": NEXHEN_ELF,
 }
 MANUALS_NAME = "manuals.playstation.net"
@@ -758,6 +760,7 @@ def main():
         util_url = ""
     hen_providers = {
         "aniketos": {
+            "kstuff": http_base + "/hen/kstuff/kstuff_14-23_felix.elf",
             "daemon": http_base + "/hen/aniketos/daemon_1400.elf",
             "util": http_base + "/hen/aniketos/util_1400.elf",
         },

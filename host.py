@@ -24,9 +24,13 @@ DNS_SCRIPT = os.path.join(ROOT, "scripts", "fakedns.py")
 
 ANIKETOS_DIR = os.path.join(ROOT, "artifacts", "aniketoshen-1400")
 NEXHEN_ELF = os.path.join(ROOT, "artifacts", "nexhen", "nexHEN-PS5.elf")
+KSTUFF_ELF = os.path.join(ROOT, "artifacts", "kstuff", "kstuff_14-23_felix.elf")
+KSTUFF_SETTLE_S = float(os.environ.get("PS5_KSTUFF_SETTLE", "12"))
+HEN_STREAMS = []
 HEN_PROVIDERS = {
     "aniketos": {
         "label": "AniketosHEN",
+        "kstuff": KSTUFF_ELF,
         "daemon": os.path.join(ANIKETOS_DIR, "daemon_1400.elf"),
         "util": os.path.join(ANIKETOS_DIR, "util_1400.elf"),
     },
@@ -247,7 +251,27 @@ def hen_push_aniketos(ip):
     if not port_open(ip, 9021, 1.0):
         hen_set("failed", "TCP 9021 ist nicht offen — bitte Exploit erneut versuchen.", "aniketos")
         return
-    hen_set("sending", "Sende AniketosHEN daemon ...", "aniketos")
+    if not os.path.isfile(KSTUFF_ELF):
+        hen_set("failed", "kstuff-ELF fehlt im artifacts-Ordner.", "aniketos")
+        return
+    # 1) kstuff-ng as the first payload, then AniketosHEN.
+    hen_set("sending", "Sende kstuff-ng als ersten Payload ...", "aniketos")
+    kstuff = HenStreamer(ip, KSTUFF_ELF, "kstuff", {})
+    try:
+        kstuff.start()
+    except OSError as exc:
+        hen_set("failed", "kstuff-Push fehlgeschlagen: %s" % exc, "aniketos")
+        return
+    HEN_STREAMS.append(kstuff)
+    print("[HEN] kstuff sent; waiting %.1fs settle before AniketosHEN" % KSTUFF_SETTLE_S, flush=True)
+    hen_set("booting", "kstuff-ng geladen — warte %.0fs, dann folgt AniketosHEN ..." % KSTUFF_SETTLE_S, "aniketos")
+    deadline = time.time() + KSTUFF_SETTLE_S
+    while time.time() < deadline and not kstuff.closed.is_set():
+        time.sleep(0.2)
+    if kstuff.closed.is_set():
+        hen_set("failed", "kstuff wurde vorzeitig beendet (ELF-Loader-Verbindung geschlossen). AniketosHEN nicht gesendet — PS5 neu starten und erneut versuchen.", "aniketos")
+        return
+    hen_set("sending", "kstuff aktiv — sende AniketosHEN daemon ...", "aniketos")
     toolbox = threading.Event()
     daemon = HenStreamer(ip, daemon_path, "daemon", {
         "Toolbox online": toolbox,
@@ -267,7 +291,7 @@ def hen_push_aniketos(ip):
         if not got:
             # Never send util unless the daemon actually reported Toolbox online.
             # Sending it after a failed ShellUI injection can crash the console.
-            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online (ShellUI-Injection fehlgeschlagen). Bitte PS5 neu starten, ca. 3 Minuten warten, dann erneut versuchen.", "aniketos")
+            hen_set("stalled", "Daemon gesendet, aber Toolbox nicht online (ShellUI-Injection fehlgeschlagen). Bitte PS5 neu starten und erneut versuchen.", "aniketos")
             return
         hen_set("booting", "Toolbox online — starte util ...", "aniketos")
         time.sleep(2.0)
